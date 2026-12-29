@@ -14,7 +14,7 @@ import com.kmerhosting.shared.vps.*
 
 private const val GIB = 1_073_741_824.0
 
-private val douala = VpsDetail(
+internal val douala = VpsDetail(
     hostname = "vps-douala-01", plan = "Tiny 4G", status = "running", vcpu = 2, ramMb = 4096, diskGb = 50, trafficTb = 5.0,
     os = "Ubuntu 24.04 LTS", country = "FR", continent = "EU", sshHost = "203.0.113.24", sshPort = 22041, extraPorts = VpsPorts(30120, 30134, 15),
     snapshots = listOf(VpsSnapshot("before-nginx-update", "2026-12-27T17:40:00Z"), VpsSnapshot("clean-install", "2026-10-11T13:05:00Z")), snapshotLimit = 3,
@@ -30,10 +30,10 @@ private fun view(vps: VpsDetail = douala, sample: VpsSample? = measure, work: Vp
     VpsView(vps, sample, 1_798_534_680_000L, NOW, offline, work, rights)
 
 @Composable
-private fun Server(view: VpsView? = view(), over: @Composable BoxScope.() -> Unit = {}) = VpsOverviewScreen(view, over = over)
+internal fun Server(view: VpsView? = view(), over: @Composable BoxScope.() -> Unit = {}) = VpsOverviewScreen(view, over = over)
 
 @Composable
-private fun BoxScope.Said(mood: Mood, text: String, action: String? = null) = Toast(ToastMessage(mood, text, action), 102.dp)
+internal fun BoxScope.Said(mood: Mood, text: String, action: String? = null) = Toast(ToastMessage(mood, text, action), 102.dp)
 
 private val kvm = VpsDetail(
     kind = VpsKind.Kvm, hostname = "kvm-paris-02", status = "running", vcpu = 4, ramMb = 8192, diskGb = 100, os = "Debian 13", region = "France",

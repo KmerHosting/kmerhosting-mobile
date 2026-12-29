@@ -16,4 +16,5 @@ val registry: List<() -> List<Scene>> = listOf(
     ::hostingScenes, ::emailScenes,
     ::domainScenes,
     ::vpsScenes,
+    ::vpsScenes, ::vpsMoreScenes,
 )
