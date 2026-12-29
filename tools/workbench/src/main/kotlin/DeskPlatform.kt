@@ -38,6 +38,9 @@ class DeskPlatform(private val res: File) : Platform {
             Txt("Checking that you are human")
         }
 
+    @Composable override fun isOnline() = true
+    @Composable override fun inForeground() = true
+    override fun setLanguage(code: String) = Unit
     override fun openPage(url: String) = Unit
     override fun openApp(uri: String) = Unit
     override fun openMailApp() = Unit

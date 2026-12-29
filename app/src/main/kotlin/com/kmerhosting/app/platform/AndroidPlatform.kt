@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
+import android.net.Network
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.PersistableBundle
@@ -14,6 +15,8 @@ import android.provider.Settings
 import android.telephony.TelephonyManager
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
@@ -23,6 +26,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.kmerhosting.app.BuildConfig
 import com.kmerhosting.app.R
 import com.kmerhosting.app.ui.i18n.I18n
@@ -30,10 +35,11 @@ import com.kmerhosting.app.ui.platform.OutsideSignIn
 import com.kmerhosting.app.ui.platform.PickedFile
 import com.kmerhosting.app.ui.platform.Platform
 import com.kmerhosting.app.ui.platform.UnlockResult
+import com.kmerhosting.shared.auth.Prefs
 import java.util.Locale
 
 /** The screens' requests, answered by Android. */
-class AndroidPlatform(private val activity: FragmentActivity) : Platform {
+class AndroidPlatform(private val activity: FragmentActivity, private val prefs: Prefs) : Platform {
     /** Called once, before the first screen: Android wants its windows declared early. */
     fun register() = Unit
 
@@ -53,6 +59,35 @@ class AndroidPlatform(private val activity: FragmentActivity) : Platform {
     @Composable override fun remoteImage(url: String?): Painter? = null
 
     @Composable override fun Captcha(round: Int, modifier: Modifier, onToken: (String?) -> Unit) = Unit
+
+    @Composable override fun isOnline(): Boolean {
+        val online by produceState(online()) {
+            val manager = activity.getSystemService(ConnectivityManager::class.java)
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) { value = true }
+                override fun onLost(network: Network) { value = online() }
+            }
+            manager.registerDefaultNetworkCallback(callback)
+            awaitDispose { manager.unregisterNetworkCallback(callback) }
+        }
+        return online
+    }
+
+    @Composable override fun inForeground(): Boolean {
+        val shown by produceState(true) {
+            val observer = LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_START) value = true else if (event == Lifecycle.Event.ON_STOP) value = false
+            }
+            activity.lifecycle.addObserver(observer)
+            awaitDispose { activity.lifecycle.removeObserver(observer) }
+        }
+        return shown
+    }
+
+    override fun setLanguage(code: String) {
+        prefs.set("language", code)
+        activity.applyLanguage(code)
+    }
 
     override fun openPage(url: String) = quietly { CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(activity, url.toUri()) }
     override fun openApp(uri: String) = quietly { activity.startActivity(Intent(Intent.ACTION_VIEW, uri.toUri())) }

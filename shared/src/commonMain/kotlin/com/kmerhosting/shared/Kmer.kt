@@ -3,6 +3,7 @@ package com.kmerhosting.shared
 import com.kmerhosting.shared.account.AccountApi
 import com.kmerhosting.shared.auth.AuthApi
 import com.kmerhosting.shared.auth.Clock
+import com.kmerhosting.shared.auth.Crypto
 import com.kmerhosting.shared.auth.Prefs
 import com.kmerhosting.shared.auth.SecretStore
 import com.kmerhosting.shared.auth.SessionManager
@@ -18,6 +19,7 @@ class Kmer(
     val prefs: Prefs,
     val cache: Cache,
     val clock: Clock,
+    val crypto: Crypto,
     /** "KmerHosting/1.0.0 (Android 15; Pixel 8)": the name of this phone in the list of devices. */
     val userAgent: String,
 ) {

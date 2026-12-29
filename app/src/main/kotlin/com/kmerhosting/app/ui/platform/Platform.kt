@@ -36,6 +36,15 @@ interface Platform {
     /** Cloudflare Turnstile. Gives a token, null when it expired or failed. A token works once: change [round] to ask for another. */
     @Composable fun Captcha(round: Int, modifier: Modifier, onToken: (String?) -> Unit)
 
+    /** The phone has a network, kept up to date. */
+    @Composable fun isOnline(): Boolean
+
+    /** The app is on the screen. Turns false when the customer leaves it. */
+    @Composable fun inForeground(): Boolean
+
+    /** Changes every text at once and keeps the choice on this phone. */
+    fun setLanguage(code: String)
+
     /** Opens a page in a browser tab above the app. */
     fun openPage(url: String)
 

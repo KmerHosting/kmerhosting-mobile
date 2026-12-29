@@ -1,7 +1,7 @@
 package com.kmerhosting.app
 
+import android.content.Intent
 import android.os.Bundle
-import android.text.format.DateFormat
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.setContent
@@ -23,7 +23,11 @@ import androidx.fragment.app.FragmentActivity
 import com.kmerhosting.app.platform.AndroidPlatform
 import com.kmerhosting.app.platform.applyLanguage
 import com.kmerhosting.app.platform.startLanguage
+import com.kmerhosting.app.ui.Incoming
 import com.kmerhosting.app.ui.KmerApp
+import com.kmerhosting.app.ui.LocalSettings
+import com.kmerhosting.app.ui.Settings
+import com.kmerhosting.app.ui.ThemeChoice
 import com.kmerhosting.app.ui.newNavigator
 import com.kmerhosting.app.ui.platform.LocalBars
 import com.kmerhosting.app.ui.platform.LocalPlatform
@@ -32,8 +36,9 @@ import com.kmerhosting.app.ui.theme.KhFonts
 import kotlinx.coroutines.CancellationException
 
 class MainActivity : FragmentActivity() {
-    private val platform by lazy { AndroidPlatform(this) }
+    private val platform by lazy { AndroidPlatform(this, (application as KmerApplication).kmer.prefs) }
     private val navigator = newNavigator()
+    private val settings by lazy { Settings((application as KmerApplication).kmer.prefs) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
@@ -41,17 +46,32 @@ class MainActivity : FragmentActivity() {
         val kmer = (application as KmerApplication).kmer
         applyLanguage(startLanguage(kmer.prefs))
         platform.register()
+        read(intent)
         setContent {
-            val dark = isSystemInDarkTheme()
+            val dark = when (settings.theme) {
+                ThemeChoice.System -> isSystemInDarkTheme()
+                ThemeChoice.Light -> false
+                ThemeChoice.Dark -> true
+            }
             LaunchedEffect(dark) {
                 val style = if (dark) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0)
                 enableEdgeToEdge(style, style)
             }
             Back()
-            CompositionLocalProvider(LocalPlatform provides platform, LocalBars provides bars()) {
+            CompositionLocalProvider(LocalPlatform provides platform, LocalSettings provides settings, LocalBars provides bars()) {
                 KmerApp(kmer, navigator, dark, remember { fonts() })
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        read(intent)
+    }
+
+    private fun read(intent: Intent?) {
+        intent?.dataString?.let { Incoming.link = it }
+        intent?.data = null
     }
 
     @Composable

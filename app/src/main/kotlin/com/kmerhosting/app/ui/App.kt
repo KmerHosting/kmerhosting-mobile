@@ -57,6 +57,7 @@ import com.kmerhosting.shared.Kmer
 import com.kmerhosting.shared.store.AccountState
 
 val LocalKmer = staticCompositionLocalOf<Kmer> { error("No shared part") }
+val LocalSettings = staticCompositionLocalOf<Settings> { error("No settings") }
 val LocalToasts = staticCompositionLocalOf { Toasts() }
 
 fun newNavigator() = Navigator(

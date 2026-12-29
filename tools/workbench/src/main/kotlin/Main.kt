@@ -7,6 +7,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.kmerhosting.app.ui.KhSurface
 import com.kmerhosting.app.ui.LocalKmer
+import com.kmerhosting.app.ui.LocalSettings
+import com.kmerhosting.app.ui.Settings
 import com.kmerhosting.app.ui.components.LocalMotion
 import com.kmerhosting.app.ui.i18n.I18n
 import com.kmerhosting.app.ui.nav.LocalNavigator
@@ -90,12 +92,12 @@ fun main(args: Array<String>) {
         val locale = Locale.forLanguageTag(scene.language)
         I18n.formats = JvmFormats(locale, ZoneId.of("Africa/Douala"), now = { NOW }, pattern = ::pattern)
         I18n.translator = Translator(scene.language, app.resolve("assets/i18n/${scene.language}.json").takeIf { it.exists() }?.let { f -> json.parseToJsonElement(f.readText()).jsonObject.mapValues { it.value.jsonPrimitive.content } }.orEmpty())
-        val kmer = Kmer(NoNetwork, NoStore, NoStore, NoStore, object : Clock { override fun now() = NOW }, "KmerHosting/1.0.0")
+        val kmer = Kmer(NoNetwork, NoStore, NoStore, NoStore, object : Clock { override fun now() = NOW }, com.kmerhosting.shared.JvmCrypto, "KmerHosting/1.0.0")
         val name = "${scene.number}-$mode"
         val image = try {
             val view = ImageComposeScene(780, 1688, Density(2f, scene.fontScale)) {
                 CompositionLocalProvider(
-                    LocalPlatform provides platform, LocalMotion provides false, LocalKmer provides kmer, LocalNavigator provides newNavigator(),
+                    LocalPlatform provides platform, LocalMotion provides false, LocalKmer provides kmer, LocalSettings provides Settings(NoStore), LocalNavigator provides newNavigator(),
                     LocalBars provides WindowBars(44.dp, 22.dp, scene.keyboard.dp),
                 ) { KhSurface(mode == 'd', fonts) { scene.content() } }
             }

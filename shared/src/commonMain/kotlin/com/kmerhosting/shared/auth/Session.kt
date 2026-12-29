@@ -46,6 +46,12 @@ interface Prefs {
     fun set(name: String, value: String?)
 }
 
+interface Crypto {
+    fun random(size: Int): ByteArray
+    fun sha256(bytes: ByteArray): ByteArray
+    fun sha1(bytes: ByteArray): ByteArray
+}
+
 interface Clock {
     /** Milliseconds since 1970. */
     fun now(): Long
