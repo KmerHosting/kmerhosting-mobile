@@ -35,6 +35,7 @@ class JvmFormats(
     // A renewal in January is close to a December reader: the year is only useful from six months away.
     private fun nearYear(millis: Long) = if (kotlin.math.abs(millis - now()) < 183L * 86_400_000) "MMMd" else "yMMMd"
     override fun fullDay(millis: Long) = show(millis, "yMMMd")
+    override fun longDay(millis: Long) = show(millis, if (local(millis).year == local(now()).year) "MMMMd" else "yMMMMd")
     override fun time(millis: Long) = show(millis, if (use24Hours) "Hm" else "hm")
     override fun isToday(millis: Long) = local(millis).toLocalDate() == local(now()).toLocalDate()
 
