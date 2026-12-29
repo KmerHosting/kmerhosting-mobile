@@ -85,6 +85,7 @@ class AccountAreaTest {
         assertEquals("+237", form.code)
         assertTrue(form.copy(phone = "6 70 00 00 00", name = "Aïcha Nguemo ").changes(saved).isEmpty())
         assertEquals(mapOf("company_name" to "", "country_code" to "234"), form.copy(company = "", code = "+234").changes(saved))
+        assertEquals(mapOf("country_code" to "225", "phone" to "0700000000"), form.copy(code = "+225", phone = "07 00 00 00 00").changes(saved))
         assertTrue(form.copy(code = "+234").foreignCode("Cameroon"))
         assertFalse(form.copy(code = "+234").foreignCode("Somewhere"))
         assertFalse(form.foreignCode("CM"))
@@ -133,6 +134,21 @@ class AccountAreaTest {
         val kept = Server { path, _ -> if (path.endsWith("/account/delete")) null else 200 to """{"exists":true,"eligible":true}""" }
         assertTrue(assertFailsWith<ApiError> { DeletionApi(backend(kept)).delete() }.offline)
         assertEquals(1, kept.calls.count { it.endsWith("/account/delete") })
+    }
+
+    @Test fun aRefusedDeletionIsSaidAndNothingIsSentAgain() = runTest {
+        var sent = ""
+        val server = Server { _, body -> sent = body; 400 to """{"error":{"code":"account_deletion_confirmation_mismatch","message":"No"}}""" }
+        assertEquals(400, assertFailsWith<ApiError> { DeletionApi(backend(server)).delete() }.status)
+        assertEquals("""{"confirmation":"DELETE"}""", sent)
+        assertEquals(1, server.calls.size)
+    }
+
+    @Test fun theSessionIsMarkedAsMobile() = runTest {
+        var sent = ""
+        val server = Server { _, body -> sent = body; 200 to """{"profile":{},"created":false}""" }
+        AccountApi(backend(server)).ensureProfile("fr")
+        assertEquals("""{"client":"mobile","preferredLanguage":"fr"}""", sent)
     }
 
     @Test fun alertsBelongToOneCustomer() {

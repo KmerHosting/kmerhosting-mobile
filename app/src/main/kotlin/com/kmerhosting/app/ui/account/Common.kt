@@ -10,6 +10,7 @@ import androidx.compose.runtime.setValue
 import com.kmerhosting.app.ui.LocalKmer
 import com.kmerhosting.app.ui.Settings
 import com.kmerhosting.app.ui.accountState
+import com.kmerhosting.app.ui.common.tooManyText
 import com.kmerhosting.app.ui.components.Kind
 import com.kmerhosting.app.ui.components.Modal
 import com.kmerhosting.app.ui.components.ModalButton
@@ -36,7 +37,7 @@ internal val background by lazy { CoroutineScope(SupervisorJob() + Dispatchers.M
 /** Sentence for a refusal or a failure, after an action. */
 internal fun failure(error: ApiError): String = when {
     error.offline -> t("Connection lost.")
-    error.tooMany -> t("Too many attempts")
+    error.tooMany -> tooManyText(error)
     error.forbidden -> t("Access denied")
     error.status in 400..499 && error.code !in KNOWN && error.text.isNotBlank() -> error.text
     else -> t("Something went wrong")

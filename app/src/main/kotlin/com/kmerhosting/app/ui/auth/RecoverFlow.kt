@@ -44,7 +44,7 @@ internal class EmailSender(val wait: Cooldown, private val send: suspend (email:
             tick()
             null
         } catch (error: ApiError) {
-            failureText(error, if (wait.left() > 0) minutes(wait.left()) else 5)
+            failureText(error, error.waitMinutes ?: if (wait.left() > 0) minutes(wait.left()) else 5)
         } finally {
             busy = false
         }

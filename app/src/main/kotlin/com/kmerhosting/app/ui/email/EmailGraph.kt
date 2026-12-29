@@ -116,6 +116,11 @@ private fun MailboxPage(api: EmailApi, mailbox: Mailbox, mayChange: Boolean, off
     ) { if (changing) ChangePassword(api, mailbox) { changing = false } }
 }
 
+private val PasswordProblem.sentence: String get() = when (this) {
+    PasswordProblem.TooShort -> t("Use at least 10 characters.")
+    PasswordProblem.TooLong -> t("10 to 128 characters.")
+}
+
 /** The password lives in this window only and leaves with it. */
 @Composable
 private fun BoxScope.ChangePassword(api: EmailApi, mailbox: Mailbox, onClose: () -> Unit) {
@@ -137,11 +142,7 @@ private fun BoxScope.ChangePassword(api: EmailApi, mailbox: Mailbox, onClose: ()
 
     fun submit() {
         if (busy || password.isEmpty()) return
-        error = when (PasswordProblem.of(password)) {
-            PasswordProblem.TooShort -> t("Use at least 10 characters.")
-            PasswordProblem.TooLong -> t("10 to 128 characters.")
-            null -> null
-        }
+        error = PasswordProblem.of(password)?.sentence
         if (error != null) return
         if (!platform.online()) {
             offlineAsked = true
@@ -156,7 +157,8 @@ private fun BoxScope.ChangePassword(api: EmailApi, mailbox: Mailbox, onClose: ()
             } catch (refusal: ApiError) {
                 kmer.follow(refusal)
                 // Without an answer nobody knows whether it was changed: saying it again is safe.
-                error = if (refusal.offline) t("No answer was received. Set the password again to be sure.") else t("Unable to change the password. Try again in a moment.")
+                error = if (refusal.offline) t("No answer was received. Set the password again to be sure.")
+                else PasswordProblem.of(refusal)?.sentence ?: t("Unable to change the password. Try again in a moment.")
             } finally {
                 busy = false
             }

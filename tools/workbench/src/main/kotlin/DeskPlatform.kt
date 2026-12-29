@@ -61,6 +61,7 @@ class DeskPlatform(private val res: File) : Platform {
     override fun openNotificationSettings() = Unit
     override fun signInWithGoogle(onResult: (OutsideSignIn) -> Unit) = onResult(OutsideSignIn.Cancelled)
     override fun startUpdate() = Unit
+    override val fromStore = false
     override fun countryName(code: String): String = Locale("", code).getDisplayCountry(Locale.ENGLISH)
     override fun phoneCountry() = "cm"
     override fun online() = true

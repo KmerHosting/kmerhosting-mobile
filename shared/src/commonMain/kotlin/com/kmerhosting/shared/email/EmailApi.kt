@@ -3,6 +3,7 @@ package com.kmerhosting.shared.email
 import com.kmerhosting.shared.hosting.Quota
 import com.kmerhosting.shared.hosting.ServiceDetails
 import com.kmerhosting.shared.hosting.product
+import com.kmerhosting.shared.net.ApiError
 import com.kmerhosting.shared.net.Backend
 import com.kmerhosting.shared.net.Repeat
 import com.kmerhosting.shared.net.body
@@ -85,6 +86,13 @@ enum class PasswordProblem {
         fun of(password: String): PasswordProblem? = when {
             password.length < 10 -> TooShort
             password.length > 128 -> TooLong
+            else -> null
+        }
+
+        /** The same rule refused by the server. */
+        fun of(error: ApiError): PasswordProblem? = when (error.code) {
+            "password_too_short" -> TooShort
+            "password_too_long" -> TooLong
             else -> null
         }
     }

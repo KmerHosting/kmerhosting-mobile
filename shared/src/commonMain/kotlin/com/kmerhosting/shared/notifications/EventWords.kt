@@ -1,6 +1,7 @@
 package com.kmerhosting.shared.notifications
 
 import com.kmerhosting.shared.account.Service
+import com.kmerhosting.shared.account.shortAddress
 import com.kmerhosting.shared.format.Formats
 import com.kmerhosting.shared.format.Translator
 import com.kmerhosting.shared.net.int
@@ -32,7 +33,7 @@ class EventWords(private val texts: Translator, private val formats: Formats, pr
         when (event.type) {
             in EventTypes.credited -> return amount(event)?.let { Words(t("Account credit added"), it) }
             "account_suspended" -> return Words(t("Account suspended"), t("Your account is suspended. Contact support to know why and how to reactivate it."))
-            "new_sign_in" -> return Words(if (phone) t("New sign-in to your account") else t("New sign-in"), neutral(event.message))
+            "new_sign_in" -> return Words(if (phone) t("New sign-in to your account") else t("New sign-in"), signIn(event, phone) ?: neutral(event.message))
         }
         val service = services.firstOrNull { it.uuid == event.serviceId } ?: return null
         val name = service.title
@@ -54,6 +55,20 @@ class EventWords(private val texts: Translator, private val formats: Formats, pr
             in EventTypes.autoOff -> Words(name, t("Automatic renewal is off."))
             "service_password_changed" -> Words(t("Password changed"), name)
             else -> null
+        }
+    }
+
+    /** "Chrome on Windows, 41.202.0.1"; null when the event does not say where. */
+    private fun signIn(event: Event, phone: Boolean): String? {
+        fun part(name: String) = event.metadata?.str(name)?.trim()?.ifEmpty { null }
+        val browser = part("browser")
+        val device = part("device")
+        val address = part("ip")?.let(::shortAddress)
+        val where = if (browser != null && device != null) t("{0} on {1}", browser, device) else browser ?: device ?: return null
+        return when {
+            address == null -> where
+            phone && browser != null && device != null -> t("{0} on {1}, {2}. Was it you?", browser, device, address)
+            else -> t("{0}, {1}", where, address)
         }
     }
 

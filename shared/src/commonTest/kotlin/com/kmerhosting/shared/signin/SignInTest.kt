@@ -9,6 +9,7 @@ import com.kmerhosting.shared.auth.SecretStore
 import com.kmerhosting.shared.auth.SessionManager
 import com.kmerhosting.shared.auth.SignIn
 import com.kmerhosting.shared.auth.SignInProblem
+import com.kmerhosting.shared.net.ApiError
 import com.kmerhosting.shared.net.HttpEngine
 import com.kmerhosting.shared.net.HttpRequest
 import com.kmerhosting.shared.net.HttpResponse
@@ -92,6 +93,17 @@ class SignInTest {
         assertNull(kmer.sessions.session)
     }
 
+    @Test fun theWaitOfTheServerIsTheOneSaid() = runTest {
+        http.answers["grant_type=password"] = 429 to """{"error":{"code":"rate_limited","message":"","details":{"retryAfterSeconds":181}}}"""
+        val signIn = SignIn(kmer, backgroundScope)
+        assertEquals(4, signIn.withPassword("a@b.co", "x", "t")?.minutes)
+        http.answers["grant_type=password"] = 429 to """{"code":"over_request_rate_limit"}"""
+        assertEquals(5, signIn.withPassword("a@b.co", "x", "t")?.minutes)
+        assertEquals(1, ApiError.of(429, "", "60").waitMinutes)
+        assertNull(ApiError.of(429, "", "Tue, 29 Dec 2026 10:30:00 GMT").waitMinutes)
+        assertNull(ApiError.of(429, "", "0").waitMinutes)
+    }
+
     @Test fun browserReturnIsUsedOnce() = runTest {
         http.answers["grant_type=pkce"] = 200 to SESSION
         val signIn = SignIn(kmer, backgroundScope)
@@ -117,6 +129,13 @@ class SignInTest {
         assertEquals(PlatformStatus(), api.read())
         http.answers["platform-status"] = 200 to """{"targets":{"dash":{"maintenance":true,"reason":null,"expectedEnd":"2026-12-29T10:30:00Z"}},"app":{"android":{"minVersionCode":42}}}"""
         assertEquals(PlatformStatus(true, "2026-12-29T10:30:00Z", 42), api.read())
+        http.answers["platform-status"] = 200 to """{"targets":{},"app":{"android":{"minVersionCode":42,"latestVersionCode":50}}}"""
+        val status = api.read()
+        assertEquals(listOf(true, false, false), listOf(41, 42, 0).map(status::requiresUpdate))
+        assertEquals(listOf<Boolean?>(true, false, false), listOf(49, 50, 0).map(status::offersUpdate))
+        http.answers["platform-status"] = 200 to """{"app":{"android":{"minVersionCode":0,"latestVersionCode":0}}}"""
+        assertEquals(false to false, api.read().let { it.requiresUpdate(1) to it.offersUpdate(1) })
+        assertEquals(false to null, PlatformStatus().let { it.requiresUpdate(1) to it.offersUpdate(1) })
         http.answers["platform-status"] = 200 to "<html>"
         assertEquals(PlatformStatus(), api.read())
     }

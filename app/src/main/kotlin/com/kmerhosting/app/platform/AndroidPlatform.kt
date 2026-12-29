@@ -152,7 +152,25 @@ class AndroidPlatform(private val activity: FragmentActivity, private val prefs:
     }
 
     override fun signInWithGoogle(onResult: (OutsideSignIn) -> Unit) = google.ask(onResult)
-    override fun startUpdate() = openApp("market://details?id=${activity.packageName}")
+
+    override fun startUpdate() {
+        val page = "details?id=${activity.packageName}"
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, "market://$page".toUri()))
+        } catch (_: ActivityNotFoundException) {
+            openPage("https://play.google.com/store/apps/$page")
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    override val fromStore: Boolean by lazy {
+        val manager = activity.packageManager
+        val installer = runCatching {
+            if (Build.VERSION.SDK_INT >= 30) manager.getInstallSourceInfo(activity.packageName).installingPackageName
+            else manager.getInstallerPackageName(activity.packageName)
+        }.getOrNull()
+        installer == "com.android.vending"
+    }
 
     override fun countryName(code: String): String = Locale.Builder().setRegion(code.uppercase()).build().getDisplayCountry(Locale.forLanguageTag(I18n.translator.language))
     override fun phoneCountry(): String {

@@ -16,9 +16,17 @@ data class PlatformStatus(
     val maintenance: Boolean = false,
     /** ISO 8601, when it is known. */
     val expectedEnd: String? = null,
-    /** Oldest build that may still be used, or null when nothing is published. */
+    /** Oldest build that may still be used. Null when nobody could say, 0 without a limit. */
     val minVersionCode: Int? = null,
-)
+    /** Build offered by the store. Null when nobody could say, 0 when nothing is announced. */
+    val latestVersionCode: Int? = null,
+) {
+    /** The [installed] build must be replaced. An unknown build (0) is never refused. */
+    fun requiresUpdate(installed: Int): Boolean = installed > 0 && (minVersionCode ?: 0) > installed
+
+    /** The store has a newer build than [installed], or null when nobody could say. */
+    fun offersUpdate(installed: Int): Boolean? = latestVersionCode?.let { installed > 0 && it > installed }
+}
 
 /** Public status, without a session. Whatever goes wrong, the app opens as usual. */
 class PlatformStatusApi(private val http: HttpEngine, private val userAgent: String) {
@@ -31,7 +39,8 @@ class PlatformStatusApi(private val http: HttpEngine, private val userAgent: Str
         if (answer.status != 200) return PlatformStatus()
         return runCatching { json.parseToJsonElement(answer.text).jsonObject }.getOrNull()?.let {
             val target = it.obj("targets")?.obj("dash")
-            PlatformStatus(target?.bool("maintenance") == true, target?.str("expectedEnd"), it.obj("app")?.obj("android")?.int("minVersionCode"))
+            val app = it.obj("app")?.obj("android")
+            PlatformStatus(target?.bool("maintenance") == true, target?.str("expectedEnd"), app?.int("minVersionCode"), app?.int("latestVersionCode"))
         } ?: PlatformStatus()
     }
 }

@@ -5,6 +5,7 @@ import com.kmerhosting.shared.auth.Prefs
 import com.kmerhosting.shared.format.Formats
 import com.kmerhosting.shared.format.Translator
 import com.kmerhosting.shared.net.ApiError
+import kotlin.time.Instant
 
 /** One notification of the phone. */
 data class Alert(
@@ -70,20 +71,39 @@ class AlertCheck(
         val since = prefs.get(key("since"))
         if (since == null) {
             val newest = api.newest() ?: BEGINNING
-            others()
             prefs.set(key("since"), newest)
+            others()
             return emptyList()
         }
-        val found = api.since(since)
-        val events = found.map { it.second } + if (turn()) others() else emptyList()
-        found.lastOrNull()?.let { prefs.set(key("since"), it.first) }
-        val fresh = events.filter { it.unread && !log.has(it.id) }
+        val events = everything(since) ?: api.since(since).let { found ->
+            found.lastOrNull()?.createdAt?.let { prefs.set(key("since"), it) }
+            found + if (turn()) others() else emptyList()
+        }
+        val fresh = events.filter { it.unread && !log.has(it.id) }.distinctBy { it.id }
         log.add(fresh.map { it.id })
         val words = EventWords(texts, formats, services)
         return fresh.mapNotNull { Alert.of(it, words) }.filter { choices.allows(it.category) }
     }
 
-    /** Every sixth check also reads the full list: domains and email keep their own events there. */
+    /** Every event written after [since], once the server is known to give them all in one reading. Null otherwise. */
+    private suspend fun everything(since: String): List<Event>? {
+        if (prefs.get(key("complete")) == null) return null
+        val events = api.listSince(since).events
+        if (events.any { it.createdAt == null }) {
+            prefs.set(key("complete"), null)
+            return null
+        }
+        prefs.set(key("since"), newest(events, since))
+        // A server that rounds the date gives the last event again.
+        return events.filter { instant(it.createdAt) > instant(since) }.reversed()
+    }
+
+    private fun instant(date: String?): Instant = date?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: Instant.DISTANT_PAST
+
+    /** The latest of [since] and of the dates of [events]. */
+    private fun newest(events: List<Event>, since: String): String = (events.mapNotNull { it.createdAt } + since).maxBy(::instant)
+
+    /** Otherwise, every sixth check also reads the full list: domains and email keep their own events there. */
     private fun turn(): Boolean {
         val count = (prefs.get(key("checks"))?.toIntOrNull() ?: 0) + 1
         prefs.set(key("checks"), (count % EVERY).toString())
@@ -92,12 +112,20 @@ class AlertCheck(
 
     private suspend fun others(): List<Event> {
         val first = prefs.get(key("others")) == null
-        val events = try {
-            api.list(20).events.filterNot { it.id.startsWith("central:") }
+        val listed = try {
+            api.list(20).events
         } catch (_: ApiError) {
             return emptyList()
         }
         prefs.set(key("others"), "read")
+        val since = prefs.get(key("since")) ?: BEGINNING
+        // Dated events: from the next check on, one reading after the latest date is enough.
+        if (listed.any { it.createdAt != null }) {
+            prefs.set(key("complete"), "yes")
+            prefs.set(key("since"), newest(listed, since))
+        }
+        // The account's own events were just read, except one written between the two readings.
+        val events = listed.filter { !it.id.startsWith("central:") || instant(it.createdAt) > instant(since) }
         // The first time, everything there is old news.
         if (first) log.add(events.map { it.id })
         return if (first) emptyList() else events.reversed()

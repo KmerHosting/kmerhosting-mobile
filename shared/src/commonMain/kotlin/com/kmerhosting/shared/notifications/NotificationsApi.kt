@@ -21,27 +21,37 @@ data class EventPage(val events: List<Event>, val hasMore: Boolean)
 class NotificationsApi(private val backend: Backend) {
 
     /**
-     * Newest first. [before]: date of the last event already shown. The list does not say what kind of event each
-     * one is, so the same period is read in the event table at the same time; without it, the server's words are shown.
+     * Newest first. [before]: date of the last event already shown. The list does not carry the details of each
+     * event, so the same period is read in the event table at the same time; without it, the server's words are shown.
+     * [products]: only these; a server that does not know this choice gives everything.
      */
-    suspend fun list(limit: Int, before: String? = null, unreadOnly: Boolean = false): EventPage = coroutineScope {
-        val answer = async { call("list", "limit" to limit, "before" to before, "unreadOnly" to unreadOnly.takeIf { it }, repeat = Repeat.Read) }
-        val kinds = async {
+    suspend fun list(limit: Int, before: String? = null, unreadOnly: Boolean = false, products: List<String>? = null): EventPage = coroutineScope {
+        val answer = async { call("list", "limit" to limit, "before" to before, "unreadOnly" to unreadOnly.takeIf { it }, "products" to products, repeat = Repeat.Read) }
+        val rows = async {
             val period = (before?.let { "&occurred_at=lt.${escape(it)}" }.orEmpty()) + if (unreadOnly) "&read_at=is.null" else ""
-            try {
-                table("order=occurred_at.desc&limit=$limit$period").map(::event).associateBy { it.id }
-            } catch (_: ApiError) {
-                emptyMap()
-            }
+            details("order=occurred_at.desc&limit=$limit$period${products?.let { "&product=in.(${it.joinToString(",")})" }.orEmpty()}")
         }
-        val page = answer.await()
-        val events = json.decodeFromJsonElement(ListSerializer(Event.serializer()), page["events"] ?: JsonArray(emptyList()))
-        val known = kinds.await()
-        EventPage(events.map { event -> known[event.id]?.let { event.copy(type = it.type, metadata = it.metadata) } ?: event }, page.bool("hasMore"))
+        page(answer.await()) { rows.await() }
     }
 
-    /** Events of the account written after [since], oldest first: the lightest reading there is. */
-    suspend fun since(since: String): List<Pair<String, Event>> = table("created_at=gt.${escape(since)}&order=created_at.asc&limit=50").map { it.str("created_at").orEmpty() to event(it) }
+    /** Events of every kind written after [since], newest first. An older server ignores the date: its events have no [Event.createdAt]. */
+    suspend fun listSince(since: String): EventPage =
+        page(call("list", "limit" to NEWS, "since" to since, repeat = Repeat.Read)) { details("created_at=gt.${escape(since)}&order=created_at.desc&limit=$NEWS") }
+
+    private suspend fun page(answer: JsonObject, details: suspend () -> Map<String, Event>): EventPage {
+        val events = json.decodeFromJsonElement(ListSerializer(Event.serializer()), answer["events"] ?: JsonArray(emptyList()))
+        val known = if (events.isEmpty()) emptyMap() else details()
+        return EventPage(events.map { event -> known[event.id]?.let { event.copy(type = event.type ?: it.type, metadata = event.metadata ?: it.metadata) } ?: event }, answer.bool("hasMore"))
+    }
+
+    private suspend fun details(query: String): Map<String, Event> = try {
+        table(query).map(::event).associateBy { it.id }
+    } catch (_: ApiError) {
+        emptyMap()
+    }
+
+    /** Events of the account written after [since], oldest first: the lightest reading there is. Domains and email keep some of theirs elsewhere. */
+    suspend fun since(since: String): List<Event> = table("created_at=gt.${escape(since)}&order=created_at.asc&limit=$NEWS").map(::event)
 
     /** Date of the newest event, null when there is none. */
     suspend fun newest(): String? = table("order=created_at.desc&limit=1").firstOrNull()?.str("created_at")
@@ -73,6 +83,8 @@ class NotificationsApi(private val backend: Backend) {
         backend.call("dashboard-auth-v2", "/account/notifications/$path", body(*fields), repeat, personal = true)
 
     companion object {
+        private const val NEWS = 50
+
         /** A row of the event table, as the table and the live updates give it. */
         fun event(row: JsonObject) = Event(
             id = "central:${row.str("id")}",
@@ -84,6 +96,7 @@ class NotificationsApi(private val backend: Backend) {
             severity = row.str("severity") ?: "info",
             actionUrl = row.str("action_url"),
             type = row.str("event_type"),
+            createdAt = row.str("created_at"),
             metadata = row.obj("metadata"),
         )
 

@@ -30,10 +30,14 @@ data class Device(
     /** Address of the network, short enough to stay on one line with the date. */
     val address: String? get() {
         val ip = ipAddress?.trim().orEmpty()
-        if (ip.isEmpty()) return null
-        val groups = ip.split(':')
-        return if (groups.size > 4) groups.take(3).joinToString(":") + "…" else ip
+        return if (ip.isEmpty()) null else shortAddress(ip)
     }
+}
+
+/** An IPv6 address is cut after its network. */
+internal fun shortAddress(ip: String): String {
+    val groups = ip.split(':')
+    return if (groups.size > 4) groups.take(3).joinToString(":") + "…" else ip
 }
 
 // Order matters: most browsers also name the ones they come from.

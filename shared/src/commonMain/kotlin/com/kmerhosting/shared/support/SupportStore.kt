@@ -5,6 +5,8 @@ import com.kmerhosting.shared.auth.Prefs
 import com.kmerhosting.shared.net.ApiError
 import com.kmerhosting.shared.net.json
 import com.kmerhosting.shared.store.Cache
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +16,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 
 /** A reply that did not leave, kept so that one touch sends it again. */
-class UnsentReply(val text: String, val files: List<Upload>, internal val known: Set<String>, internal val doubtful: Boolean)
+class UnsentReply(val text: String, val files: List<Upload>, internal val known: Set<String>, internal val doubtful: Boolean, internal val key: String)
 
 data class SupportState(
     /** Null until this phone knows the list. */
@@ -43,11 +45,17 @@ class SupportStore(private val api: SupportApi, private val cache: Cache, privat
 
     private class Attempt(val subject: String, val message: String, val known: Set<String>?)
 
+    /** What makes a new request the same one at the next try. */
+    private data class Draft(val department: Department, val subject: String, val message: String, val serviceId: String?, val files: List<Pair<String, Int>>)
+
     private val _state = MutableStateFlow(SupportState())
     val state: StateFlow<SupportState> = _state.asStateFlow()
     private var owner: String? = null
     private var seen = SeenReplies(prefs, "")
     private var doubtful: Attempt? = null
+
+    /** Last request that did not leave, and its key. */
+    private var unsent: Pair<Draft, String>? = null
 
     /** Conversation on the screen, read again when something new arrives. */
     var opened: String? = null
@@ -58,6 +66,7 @@ class SupportStore(private val api: SupportApi, private val cache: Cache, privat
         owner = account
         opened = null
         doubtful = null
+        unsent = null
         seen = SeenReplies(prefs, account)
         val saved = cache.read("support-$account")?.let { runCatching { json.decodeFromString(Saved.serializer(), it) }.getOrNull() }
         _state.value = SupportState(tickets = saved?.tickets, savedAt = saved?.savedAt ?: 0, unread = unreadIn(saved?.tickets.orEmpty()))
@@ -126,20 +135,29 @@ class SupportStore(private val api: SupportApi, private val cache: Cache, privat
         opened?.let { open(it) }
     }
 
-    suspend fun create(department: Department, subject: String, message: String, files: List<Upload>): CreatedTicket = withContext(NonCancellable) {
+    /** [serviceId]: the service it is about, without "service:". */
+    suspend fun create(department: Department, subject: String, message: String, files: List<Upload>, serviceId: String? = null): CreatedTicket = withContext(NonCancellable) {
         val title = subject.trim()
         val text = message.trim()
         // The first try lost its answer: it may have arrived.
-        doubtful?.takeIf { it.subject == title && it.message == text }?.let { attempt -> find(attempt)?.let { return@withContext it } }
+        doubtful?.takeIf { it.subject == title && it.message == text }?.let { attempt -> find(attempt)?.let { found ->
+            doubtful = null
+            unsent = null
+            return@withContext found
+        } }
+        val draft = Draft(department, title, text, serviceId, files.map { it.name to it.bytes.size })
+        val key = unsent?.takeIf { it.first == draft }?.second ?: newKey()
+        unsent = draft to key
         val attempt = Attempt(title, text, _state.value.tickets?.map { it.id }?.toSet())
         val created = try {
-            api.create(department, title, text, files)
+            api.create(department, title, text, files, serviceId, key)
         } catch (error: ApiError) {
             if (!error.offline) throw error
             doubtful = attempt
             runCatching { find(attempt) }.getOrNull() ?: throw error
         }
         doubtful = null
+        unsent = null
         created
     }
 
@@ -155,7 +173,7 @@ class SupportStore(private val api: SupportApi, private val cache: Cache, privat
 
     /** On a failure the text stays in [SupportState.unsent]. */
     suspend fun reply(id: String, message: String, files: List<Upload>) = withContext(NonCancellable) {
-        send(id, UnsentReply(message.trim(), files, _state.value.threads[id]?.messages.orEmpty().map { it.id }.toSet(), doubtful = false))
+        send(id, UnsentReply(message.trim(), files, _state.value.threads[id]?.messages.orEmpty().map { it.id }.toSet(), doubtful = false, newKey()))
     }
 
     suspend fun retry(id: String) = withContext(NonCancellable) {
@@ -165,13 +183,13 @@ class SupportStore(private val api: SupportApi, private val cache: Cache, privat
     private suspend fun send(id: String, reply: UnsentReply) {
         val account = owner
         try {
-            val thread = (if (reply.doubtful) delivered(id, reply) else null) ?: api.reply(id, reply.text, reply.files)
+            val thread = (if (reply.doubtful) delivered(id, reply) else null) ?: api.reply(id, reply.text, reply.files, reply.key)
             sent(id, thread, account)
         } catch (error: ApiError) {
             val late = if (error.offline) runCatching { delivered(id, reply) }.getOrNull() else null
             if (late != null) return sent(id, late, account)
             val doubt = error.offline || reply.doubtful
-            if (account == owner) _state.update { it.copy(unsent = it.unsent + (id to UnsentReply(reply.text, reply.files, reply.known, doubt))) }
+            if (account == owner) _state.update { it.copy(unsent = it.unsent + (id to UnsentReply(reply.text, reply.files, reply.known, doubt, reply.key))) }
             throw error
         }
     }
@@ -195,4 +213,7 @@ class SupportStore(private val api: SupportApi, private val cache: Cache, privat
     }
 
     suspend fun download(attachment: Attachment): ByteArray = api.download(attachment)
+
+    @OptIn(ExperimentalUuidApi::class)
+    private fun newKey(): String = Uuid.random().toString()
 }

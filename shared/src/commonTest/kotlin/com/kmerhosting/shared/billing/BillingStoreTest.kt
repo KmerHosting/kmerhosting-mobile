@@ -80,6 +80,7 @@ class BillingStoreTest {
         store.refresh()
         assertEquals(25, store.state.value.history?.size)
         assertEquals("INV-20261211-7F21A9C4B0", store.state.value.documents?.first()?.number)
+        assertEquals(listOf("s1" to 3, null to null), store.state.value.documents?.map { it.serviceId to it.billingMonths })
         // Two movements arrive while the customer reads: the pages move by two.
         server.movements = listOf("m62", "m61") + server.movements
         while (store.state.value.hasMore) store.loadMore()
@@ -126,7 +127,7 @@ class BillingStoreTest {
 
     private companion object {
         const val DOCUMENTS = """{"documents":[
-            {"id":"d1","kind":"invoice","number":"INV-20261211-7F21A9C4B0","product":"lxc","status":"paid","amount_usd_micros":4990000,"currency":"USD","description":"Automatic renewal for vps-douala-01","issued_at":"2026-12-11T06:00:00+00:00"},
+            {"id":"d1","kind":"invoice","number":"INV-20261211-7F21A9C4B0","product":"lxc","status":"paid","amount_usd_micros":4990000,"currency":"USD","description":"Automatic renewal for vps-douala-01","issued_at":"2026-12-11T06:00:00+00:00","serviceId":"s1","billingMonths":3},
             {"id":"d2","kind":"new_kind","number":"RCT-1","product":"later","status":"paid","amount_usd_micros":1,"currency":"USD","description":null,"issued_at":null}]}"""
     }
 }

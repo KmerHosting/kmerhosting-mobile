@@ -10,6 +10,7 @@ import com.kmerhosting.app.ui.components.Mood
 import com.kmerhosting.app.ui.components.ToastMessage
 import com.kmerhosting.app.ui.i18n.t
 import com.kmerhosting.app.ui.platform.LocalPlatform
+import com.kmerhosting.app.ui.platform.Platform
 
 enum class UpdateState {
     None,
@@ -28,6 +29,13 @@ object Updates {
 
     /** Last state said to the customer, so it is not repeated each time the home opens. */
     internal var said = UpdateState.None
+
+    /** [newer]: the store has a newer version; null when nobody could say, and what is known stays. */
+    internal fun follow(newer: Boolean?, platform: Platform) {
+        if (newer == null || !platform.fromStore) return
+        onAction = platform::startUpdate
+        state = if (newer) UpdateState.Available else UpdateState.None
+    }
 }
 
 /** "A new version is available. Update", then "Update ready to install. Restart". Null when there is nothing to say. */

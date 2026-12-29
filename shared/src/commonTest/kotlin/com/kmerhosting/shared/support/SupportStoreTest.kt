@@ -117,6 +117,36 @@ class SupportStoreTest {
         assertEquals(1, calls("tickets"))
     }
 
+    private fun keys(path: String) = sent.filter { it.url.endsWith("/account/support/$path") }.map { it.body.orEmpty().substringAfter("\"requestKey\":\"").substringBefore('"') }
+
+    @Test
+    fun oneKeyForOneDraftAndItsNextTries() = runTest {
+        val store = store()
+        answer = { """{"tickets":[]}""" }
+        store.refresh()
+        answer = { path -> if (path == "list") """{"tickets":[]}""" else null }
+        repeat(2) { assertFailsWith<ApiError> { store.create(Department.Support, "Subject", "A long message", emptyList(), "s1") } }
+        assertFailsWith<ApiError> { store.create(Department.Support, "Subject", "Another message", emptyList(), "s1") }
+        answer = { path -> if (path == "list") """{"tickets":[]}""" else """{"ticketId":"t1","reference":"KH-1"}""" }
+        repeat(2) { store.create(Department.Support, "Subject", "Another message", emptyList(), "s1") }
+        val keys = keys("tickets")
+        assertEquals(36, keys.first().length)
+        assertEquals(listOf(0, 0, 1, 1, 2), keys.map { keys.distinct().indexOf(it) })
+        assertTrue("\"serviceId\":\"s1\"" in sent.last { it.url.endsWith("/tickets") }.body.orEmpty())
+    }
+
+    @Test
+    fun aReplySentAgainKeepsItsKey() = runTest {
+        val store = store()
+        answer = { path -> if (path == "view") thread("Hello") else null }
+        assertFailsWith<ApiError> { store.reply("t1", "Thank you", emptyList()) }
+        answer = { path -> if (path == "view") thread("Hello") else thread("Hello", "Thank you") }
+        store.retry("t1")
+        store.reply("t1", "Thank you", emptyList())
+        val keys = keys("reply")
+        assertEquals(listOf(0, 0, 1), keys.map { keys.distinct().indexOf(it) })
+    }
+
     @Test
     fun replyThatFailedIsKeptAndLeavesOnce() = runTest {
         val store = store()

@@ -11,6 +11,7 @@ import androidx.compose.runtime.setValue
 import com.kmerhosting.app.ui.LocalKmer
 import com.kmerhosting.app.ui.LocalToasts
 import com.kmerhosting.app.ui.accountState
+import com.kmerhosting.app.ui.common.tooManyText
 import com.kmerhosting.app.ui.components.Mood
 import com.kmerhosting.app.ui.i18n.formats
 import com.kmerhosting.app.ui.i18n.t
@@ -21,6 +22,7 @@ import com.kmerhosting.app.ui.platform.LocalPlatform
 import com.kmerhosting.shared.account.Permission
 import com.kmerhosting.shared.account.Service
 import com.kmerhosting.shared.account.ServiceState
+import com.kmerhosting.shared.domains.DomainErrors
 import com.kmerhosting.shared.domains.DomainState
 import com.kmerhosting.shared.domains.DomainsStore
 import com.kmerhosting.shared.domains.domainState
@@ -160,7 +162,8 @@ internal fun offlineSentence(online: Boolean, savedAt: Long?): String? = when {
 /** Sentence for a failure that belongs to no field. */
 internal fun ApiError.sentence(): String = when {
     forbidden -> t("You can view these records. Ask the owner for more access.")
-    tooMany -> t("Too many attempts")
+    tooMany -> tooManyText(this)
+    code == DomainErrors.MANAGED -> t("This record is needed by your email service and cannot be changed here.")
     status == 0 || status >= 500 || text.isBlank() -> t("Something went wrong")
     else -> text
 }

@@ -101,4 +101,14 @@ class HostingTest {
         assertTrue(with("suspended", "Free Hosting").panelOpens)
         assertFalse(with("past_due").panelOpens)
     }
+
+    @Test
+    fun causeAndDatesComeFromTheRecordThenFromTheList() {
+        val service = Service("service:s1", "example.com", status = "suspended", category = "cPanel Shared Hosting", dataKeptUntil = "2027-01-16", suspensionSource = "billing", cancelAt = "2027-03-02")
+        val listed = ServiceDetails(service, ServiceRecord("s1", status = "suspended"))
+        assertEquals(Triple("2027-01-16", true, "2027-03-02"), Triple(listed.keptUntil, listed.unpaid, listed.cancelAt))
+        val record = ServiceDetails(service, ServiceRecord("s1", status = "suspended", graceEndsAt = "2027-01-20", suspensionSource = "admin", cancelAt = "2027-02-01"))
+        assertEquals(Triple("2027-01-20", false, "2027-02-01"), Triple(record.keptUntil, record.unpaid, record.cancelAt))
+        assertNull(ServiceDetails(service.copy(suspensionSource = null)).unpaid)
+    }
 }

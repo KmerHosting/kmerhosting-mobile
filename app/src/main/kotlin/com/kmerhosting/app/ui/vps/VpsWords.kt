@@ -1,6 +1,7 @@
 package com.kmerhosting.app.ui.vps
 
 import androidx.compose.runtime.Composable
+import com.kmerhosting.app.ui.common.tooManyText
 import com.kmerhosting.app.ui.i18n.formats
 import com.kmerhosting.app.ui.i18n.t
 import com.kmerhosting.app.ui.i18n.tn
@@ -140,7 +141,7 @@ internal enum class PowerWords(val doing: String, val doingNamed: String, val do
 /** One sentence for a refusal. The real state is already on the page. */
 internal fun refusal(error: ApiError): String = when {
     error.offline -> t("You are offline")
-    error.tooMany -> t("Too many attempts")
+    error.tooMany -> tooManyText(error)
     error.forbidden || error.status == 403 -> t("Access denied")
     error.code == "renewal_deadline_passed" -> t("The renewal of this period can no longer be changed.")
     else -> t("Something went wrong")

@@ -6,7 +6,6 @@ import com.kmerhosting.shared.net.ApiError
 import com.kmerhosting.shared.net.HttpRequest
 import com.kmerhosting.shared.net.NoAnswer
 import com.kmerhosting.shared.net.body
-import com.kmerhosting.shared.net.int
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlinx.coroutines.CoroutineScope
@@ -17,7 +16,7 @@ enum class SignInProblem { WrongPassword, EmailNotConfirmed, CaptchaRefused, Too
 /** Why a sign-in did not succeed. [method]: "password", "google" or "github". */
 class SignInRefusal(val problem: SignInProblem, val method: String, val error: ApiError? = null) {
     /** Minutes to wait after too many attempts. The server does not always say it. */
-    val minutes: Int get() = error?.details?.int("retryAfterSeconds")?.let { (it + 59) / 60 }?.coerceAtLeast(1) ?: 5
+    val minutes: Int get() = error?.waitMinutes ?: 5
 
     /** Google signed the customer in, but the server did not accept the phone's token: the browser may still work. */
     val browserMayHelp: Boolean get() = method == "google" && problem == SignInProblem.Unavailable && error?.status == 400

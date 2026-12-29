@@ -62,9 +62,9 @@ class Backend(
             val request = HttpRequest("POST", "${Config.SUPABASE_URL}/functions/v1/$function$path", headers, body.toString(), timeoutMillis)
             val answer = sendWithRepeat(request, repeat)
             if (answer.status in 200..299) return answer
-            val error = ApiError.of(answer.status, answer.text)
+            val error = ApiError.of(answer.status, answer.text, answer.header("Retry-After"))
             // A refusal of the product behind the call (hosting, email) says nothing about the customer's session.
-            if (error.code == PRODUCT_REFUSAL) throw error
+            if (error.code in PRODUCT_REFUSALS) throw error
             // The token may just be too old: one new token, one more try, then the session is over.
             if (error.status == 401 && !refreshed) {
                 refreshed = true
@@ -113,11 +113,11 @@ class Backend(
             mapOf("apikey" to Config.SUPABASE_KEY, "Authorization" to "Bearer $token", "User-Agent" to userAgent),
         )
         val answer = attempt(request) ?: throw ApiError(ApiError.NO_ANSWER)
-        if (answer.status !in 200..299) throw ApiError.of(answer.status, answer.text)
+        if (answer.status !in 200..299) throw ApiError.of(answer.status, answer.text, answer.header("Retry-After"))
         return answer.text
     }
 
     private companion object {
-        const val PRODUCT_REFUSAL = "product_request_failed"
+        val PRODUCT_REFUSALS = setOf("product_request_failed", "password_too_short", "password_too_long", "mailbox_not_found", "mail_service_error")
     }
 }

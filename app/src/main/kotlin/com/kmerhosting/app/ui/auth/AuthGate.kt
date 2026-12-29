@@ -11,6 +11,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.kmerhosting.app.ui.Incoming
 import com.kmerhosting.app.ui.LocalKmer
+import com.kmerhosting.app.ui.home.Updates
 import com.kmerhosting.app.ui.i18n.formats
 import com.kmerhosting.app.ui.i18n.t
 import com.kmerhosting.app.ui.nav.LocalNavigator
@@ -37,6 +38,7 @@ fun AuthGate(content: @Composable () -> Unit) {
     val nav = LocalNavigator.current
     val platform = LocalPlatform.current
     val scope = rememberCoroutineScope()
+    val installed = LocalVersionCode.current
     val foreground = platform.inForeground()
     val state by kmer.sessions.state.collectAsState()
 
@@ -48,6 +50,7 @@ fun AuthGate(content: @Composable () -> Unit) {
         while (foreground) {
             status = statusApi.read()
             statusRead = statusAsked
+            Updates.follow(status.offersUpdate(installed), platform)
             delay(if (status.maintenance) 60_000 else REFRESH)
         }
     }
@@ -72,7 +75,7 @@ fun AuthGate(content: @Composable () -> Unit) {
     val current = state
     val opened = emailLink
     when {
-        (status.minVersionCode ?: 0) > LocalVersionCode.current && LocalVersionCode.current > 0 -> UpdateRequiredScreen(platform::startUpdate)
+        status.requiresUpdate(installed) -> UpdateRequiredScreen(platform::startUpdate)
         status.maintenance && statusRead < statusAsked -> OpeningScreen()
         status.maintenance -> MaintenanceScreen(expectedEnd(status.expectedEnd, kmer.clock.now())) { statusAsked++ }
         opened != null -> key(opened) { EmailLinkFlow(opened) { emailLink = null } }

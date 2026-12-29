@@ -142,6 +142,8 @@ class DomainsStore(
                 publish(slot, provider.apply(known, change))
             } catch (error: ApiError) {
                 refused(error)
+                // Marked since the zone was read: the list must show the lock.
+                if (error.code == DomainErrors.MANAGED) runCatchingApi { zone(slot, provider) }
                 val uncertain = error.offline || error.status >= 500
                 if (!uncertain && error.code != DomainErrors.OLD_RECORD_LEFT && error.code != DomainErrors.RECORD_GONE) throw error
                 slot.unconfirmed = change

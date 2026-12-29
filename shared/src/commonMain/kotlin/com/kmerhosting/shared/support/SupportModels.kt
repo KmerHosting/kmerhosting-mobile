@@ -25,6 +25,8 @@ data class Ticket(
     /** "up" or "down", null when not rated. */
     val rating: String? = null,
     val ratingComment: String? = null,
+    /** Service it is about, without "service:", when the server says it. */
+    val serviceId: String? = null,
 ) {
     val closed: Boolean get() = status == "closed"
 

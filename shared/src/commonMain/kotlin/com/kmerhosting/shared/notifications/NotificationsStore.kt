@@ -26,8 +26,26 @@ data class Feed(
     val error: ApiError? = null,
 )
 
-/** [unread] is asked for apart: old unread events may be far down the full list. */
-data class NotificationsState(val all: Feed = Feed(), val unread: Feed = Feed())
+/** One list for each chip that has its own: what it looks for may be far down the full list. */
+data class NotificationsState(val feeds: Map<EventFilter, Feed> = emptyMap()) {
+    val all: Feed get() = of(EventFilter.All)
+    val unread: Feed get() = of(EventFilter.Unread)
+
+    fun of(filter: EventFilter): Feed = feeds[filter] ?: Feed()
+
+    /** List to read for a chip. A server that does not date its events cannot choose by product either: the full list is used. */
+    fun source(filter: EventFilter): EventFilter =
+        if (filter.products == null || all.events.orEmpty().any { it.createdAt != null }) filter else EventFilter.All
+
+    /** Everything known for a chip, newest first; null when nothing is. The lines of the full list count for the products too. */
+    fun lines(filter: EventFilter): List<Event>? {
+        val own = of(filter).events
+        if (filter.products == null || own == null) return if (filter.products == null) own else all.events
+        return (all.events.orEmpty() + own).distinctBy { it.id }.sortedByDescending { it.time }
+    }
+}
+
+private val Event.time: Instant get() = runCatching { Instant.parse(occurredAt) }.getOrDefault(Instant.DISTANT_PAST)
 
 /** Notifications of the signed-in person: the list, its pages, what is read and what is deleted. */
 class NotificationsStore(
@@ -45,31 +63,37 @@ class NotificationsStore(
         if (userId == user) return
         user = userId
         val saved = cache.read(name(userId))?.let { runCatching { json.decodeFromString(ListSerializer(Event.serializer()), it) }.getOrNull() }
-        _state.value = NotificationsState(all = Feed(saved))
+        _state.value = NotificationsState(mapOf(EventFilter.All to Feed(saved)))
     }
 
     private fun name(userId: String) = "notifications-$userId"
 
-    private fun change(unread: Boolean, block: (Feed) -> Feed) = _state.update { if (unread) it.copy(unread = block(it.unread)) else it.copy(all = block(it.all)) }
+    private fun change(filter: EventFilter, block: (Feed) -> Feed) = _state.update { NotificationsState(it.feeds + (filter to block(it.of(filter)))) }
 
-    private fun feed(unread: Boolean) = if (unread) _state.value.unread else _state.value.all
+    private fun changeAll(block: (Feed) -> Feed) = _state.update { state -> NotificationsState(state.feeds.mapValues { block(it.value) }) }
+
+    /** Every event known, once. */
+    private fun known(): List<Event> = _state.value.feeds.values.flatMap { it.events.orEmpty() }.distinctBy { it.id }
+
+    private suspend fun ask(filter: EventFilter, before: String? = null) =
+        api.list(PAGE, before, unreadOnly = filter == EventFilter.Unread, products = filter.products)
 
     /** Reads the first page again. [keepOlder]: pages already loaded stay, for a refresh the customer did not ask for. */
-    suspend fun refresh(unread: Boolean = false, keepOlder: Boolean = false) = load(unread) {
-        val page = api.list(PAGE, unreadOnly = unread)
-        val last = page.events.lastOrNull()?.let { time(it) }
-        val older = if (keepOlder && last != null) feed(unread).events.orEmpty().filter { event -> time(event) < last && page.events.none { it.id == event.id } } else emptyList()
-        change(unread) { it.copy(events = page.events + older, hasMore = if (older.isEmpty()) page.hasMore else it.hasMore, error = null) }
-        if (!unread) user?.let { cache.write(name(it), json.encodeToString(ListSerializer(Event.serializer()), page.events)) }
+    suspend fun refresh(filter: EventFilter = EventFilter.All, keepOlder: Boolean = false) = load(filter) {
+        val page = ask(filter)
+        val last = page.events.lastOrNull()?.time
+        val older = if (keepOlder && last != null) _state.value.of(filter).events.orEmpty().filter { event -> event.time < last && page.events.none { it.id == event.id } } else emptyList()
+        change(filter) { it.copy(events = page.events + older, hasMore = if (older.isEmpty()) page.hasMore else it.hasMore, error = null) }
+        if (filter == EventFilter.All) user?.let { cache.write(name(it), json.encodeToString(ListSerializer(Event.serializer()), page.events)) }
         page.events
     }
 
     /** Next page, after the last event shown. */
-    suspend fun more(unread: Boolean = false) {
-        val before = feed(unread).takeIf { it.hasMore }?.events?.lastOrNull() ?: return
-        load(unread) {
-            val page = api.list(PAGE, before = before.occurredAt, unreadOnly = unread)
-            change(unread) { feed ->
+    suspend fun more(filter: EventFilter = EventFilter.All) {
+        val before = _state.value.of(filter).takeIf { it.hasMore }?.events?.lastOrNull() ?: return
+        load(filter) {
+            val page = ask(filter, before.occurredAt)
+            change(filter) { feed ->
                 val known = feed.events.orEmpty()
                 feed.copy(events = known + page.events.filter { event -> known.none { it.id == event.id } }, hasMore = page.hasMore && page.events.isNotEmpty(), error = null)
             }
@@ -77,25 +101,23 @@ class NotificationsStore(
         }
     }
 
-    private suspend fun load(unread: Boolean, block: suspend () -> List<Event>) {
-        if (feed(unread).loading) return
+    private suspend fun load(filter: EventFilter, block: suspend () -> List<Event>) {
+        if (_state.value.of(filter).loading) return
         val reader = user ?: return
-        change(unread) { it.copy(loading = true) }
+        change(filter) { it.copy(loading = true) }
         try {
             // Seen in the app: the phone will not announce them again.
             AlertLog(prefs, reader).add(block().map { it.id })
         } catch (error: ApiError) {
-            change(unread) { it.copy(error = error) }
+            change(filter) { it.copy(error = error) }
         } finally {
-            change(unread) { it.copy(loading = false) }
+            change(filter) { it.copy(loading = false) }
         }
     }
 
-    private fun time(event: Event): Instant = runCatching { Instant.parse(event.occurredAt) }.getOrDefault(Instant.DISTANT_PAST)
-
     /** Shown as read at once; the server is told behind. */
     suspend fun markRead(ids: Collection<String>) = withContext(NonCancellable) {
-        val fresh = (_state.value.all.events.orEmpty() + _state.value.unread.events.orEmpty()).filter { it.unread && it.id in ids }.map { it.id }.toSet()
+        val fresh = known().filter { it.unread && it.id in ids }.map { it.id }.toSet()
         if (fresh.isEmpty()) return@withContext
         read { it.id in fresh }
         badge { it - fresh.size }
@@ -115,22 +137,19 @@ class NotificationsStore(
 
     /** The reply was read in the conversation itself. */
     suspend fun ticketRead(ticketId: String) {
-        val events = _state.value.all.events.orEmpty() + _state.value.unread.events.orEmpty()
-        markRead(events.filter { (it.target as? AlertTarget.Ticket)?.id == ticketId }.map { it.id })
+        markRead(known().filter { (it.target as? AlertTarget.Ticket)?.id == ticketId }.map { it.id })
     }
 
     suspend fun delete(ids: Set<String>) = withContext(NonCancellable) {
         val gone = api.delete(ids.toList())
-        val unread = (_state.value.all.events.orEmpty() + _state.value.unread.events.orEmpty()).filter { it.unread && it.id in gone }.distinctBy { it.id }.size
-        listOf(true, false).forEach { which -> change(which) { feed -> feed.copy(events = feed.events?.filterNot { it.id in gone }) } }
+        val unread = known().count { it.unread && it.id in gone }
+        changeAll { feed -> feed.copy(events = feed.events?.filterNot { it.id in gone }) }
         badge { it - unread }
     }
 
     private fun read(which: (Event) -> Boolean) {
         val now = Instant.fromEpochMilliseconds(clock.now()).toString()
-        listOf(true, false).forEach { list ->
-            change(list) { feed -> feed.copy(events = feed.events?.map { if (it.unread && which(it)) it.copy(readAt = now) else it }) }
-        }
+        changeAll { feed -> feed.copy(events = feed.events?.map { if (it.unread && which(it)) it.copy(readAt = now) else it }) }
     }
 
     /** Red dot of the home. */

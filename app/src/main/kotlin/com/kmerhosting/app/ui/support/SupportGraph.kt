@@ -113,9 +113,10 @@ private fun NewTicket(store: SupportStore, serviceId: String?) {
             }
         },
     ) {
-        // The request has no field for the service: its last line says it to the team.
-        val about = services.firstOrNull { it.id == view.about }?.let { "\n\nService: ${it.name}" }.orEmpty()
-        val created = store.create(view.department, view.subject, view.message.trim() + about, uploads(view.files))
+        // Its last line names the service to the team, whatever the version of the server.
+        val about = services.firstOrNull { it.id == view.about }
+        val message = view.message.trim() + about?.let { "\n\nService: ${it.name}" }.orEmpty()
+        val created = store.create(view.department, view.subject, message, uploads(view.files), about?.id?.takeIf { it.startsWith("service:") }?.substringAfter(':'))
         nav.replace(Submitted(created.id, created.reference))
     }
     NewTicketScreen(

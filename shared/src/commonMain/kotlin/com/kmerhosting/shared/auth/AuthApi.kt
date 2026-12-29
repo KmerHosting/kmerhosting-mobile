@@ -101,7 +101,7 @@ class AuthApi(private val http: HttpEngine, private val clock: Clock, private va
         } catch (_: NoAnswer) {
             throw ApiError(ApiError.NO_ANSWER)
         }
-        if (answer.status !in 200..299) throw ApiError.of(answer.status, answer.text)
+        if (answer.status !in 200..299) throw ApiError.of(answer.status, answer.text, answer.header("Retry-After"))
         return runCatching { json.parseToJsonElement(answer.text).jsonObject }.getOrElse { JsonObject(emptyMap()) }
     }
 

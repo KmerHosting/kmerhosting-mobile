@@ -77,7 +77,7 @@ fun homeOf(data: AccountData, billing: Boolean, now: Long, millis: (String?) -> 
         if (billing && ahead.costMicros > credit) add(Alert.Credit(ahead, credit))
         services.filter { expiring(data, it, now) }.sortedBy { it.date }.mapTo(this) { Alert.Expiring(it.service, it.date!!) }
     }
-    val next = services.filter { it.service.autoRenew && !data.isFree(it.service) }.mapNotNull { millis(it.service.renewsAt) }.filter { it >= now }.minOrNull()
+    val next = services.filter { it.service.autoRenew && it.service.cancelAt == null && !data.isFree(it.service) }.mapNotNull { millis(it.service.renewsAt) }.filter { it >= now }.minOrNull()
     return Home(services, alerts, credit.takeIf { billing }, next.takeIf { billing })
 }
 

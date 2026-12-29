@@ -41,7 +41,7 @@ class HumanCheck {
 }
 
 /** What went wrong, in the customer's language. [wait]: minutes to say when the server asks to slow down. */
-fun failureText(error: ApiError, wait: Int = 5): String = when {
+fun failureText(error: ApiError, wait: Int = error.waitMinutes ?: 5): String = when {
     error.offline -> t("Connection lost.")
     error.tooMany -> tn(wait, "For your security, wait 1 minute before you try again.", "For your security, wait {0} minutes before you try again.")
     error.status >= 500 || error.code == "captcha_failed" || error.code == "password_check_unavailable" || error.text.isBlank() -> t("Try again in a moment.")

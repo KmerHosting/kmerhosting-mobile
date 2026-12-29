@@ -44,11 +44,13 @@ internal class NativeDomains(private val backend: Backend, private val id: Strin
         val type = row.str("type").orEmpty().uppercase()
         if (type in SYSTEM || row.str("status") == "deleting") return emptyList()
         val host = relativeName(row.str("name").orEmpty(), name)
+        val managed = row.bool("managed")
         return row.words("contents").map { content ->
             val mail = if (type == "MX") MAIL.matchEntire(content) else null
             DnsRecord(
                 type, host, mail?.groupValues?.get(2) ?: content, row.int("ttl") ?: 3_600,
                 if (type == "MX") mail?.groupValues?.get(1)?.toInt() ?: row.int("priority") ?: 0 else null, row.str("id"),
+                locked = managed, email = managed,
             )
         }
     }

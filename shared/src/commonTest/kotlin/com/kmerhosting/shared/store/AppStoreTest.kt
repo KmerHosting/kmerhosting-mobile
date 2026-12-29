@@ -116,6 +116,24 @@ class AppStoreTest {
     }
 
     @Test
+    fun whatTheSummarySaysIsNotAskedAgain() = runTest {
+        val phone = Phone { request ->
+            if ("summary" in request.url && "renewals" !in request.url) summary(
+                "Mine",
+                """{"id":"service:l","status":"suspended","category":"LXC VPS","dataKeptUntil":"2027-01-16T06:00:00Z","cancelAt":null,"suspensionSource":"billing"},
+                   {"id":"service:h","status":"suspended","category":"cPanel Shared Hosting","dataKeptUntil":null,"suspensionSource":"admin"},
+                   {"id":"service:m","status":"active","category":"Email Hosting","mailboxCount":6}""",
+            ) else "{}"
+        }
+        phone.store.refresh()
+        val services = phone.store.state.value.data!!.summary.services
+        assertEquals(listOf("2027-01-16T06:00:00Z", null, null), services.map { it.dataKeptUntil })
+        assertEquals(listOf("billing", "admin", null), services.map { it.suspensionSource })
+        assertEquals(6, services.last().mailboxes)
+        assertEquals(0, phone.calls.count { "hosting" in it })
+    }
+
+    @Test
     fun anUnreadableAnswerIsAFailureNotACrash() = runTest {
         val phone = Phone { """{"services":"none"}""" }
         phone.store.refresh()

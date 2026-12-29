@@ -134,7 +134,10 @@ class VpsSession(
     /** Ordinary refusals have no code, only an English sentence: screens decide by the status. An HTML page is a failure. */
     private fun refusal(answer: HttpResponse): ApiError {
         val root = parse(answer)
-        return ApiError(root?.str("code") ?: "vps_${answer.status}", root?.str("error").orEmpty(), answer.status)
+        return ApiError(
+            root?.str("code") ?: "vps_${answer.status}", root?.str("error").orEmpty(), answer.status,
+            retryAfterSeconds = ApiError.seconds(answer.header("Retry-After"))?.takeIf { it > 0 },
+        )
     }
 
     companion object {

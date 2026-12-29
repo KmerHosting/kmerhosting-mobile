@@ -84,6 +84,7 @@ fun BoxScope.OfflineModal(onClose: () -> Unit, onRetry: () -> Unit) = Modal(
 
 /**
  * Says what is known: the unpaid renewal and the last day ([unpaid] has its date), or only the last day.
+ * Without a cause from the server, a renewal date that is past tells it.
  * Support explains the rest.
  */
 @Composable
@@ -92,7 +93,7 @@ fun SuspendedNote(title: String, unpaid: String, service: ServiceDetails, now: L
     val due = formats.millis(service.renewsAt)
     val text = when {
         until == null -> null
-        !service.free && due != null && due < now -> t(unpaid, formats.day(until))
+        service.unpaid ?: (!service.free && due != null && due < now) -> t(unpaid, formats.day(until))
         else -> t("Its data is kept until {0}.", formats.day(until))
     }
     Note(Mood.Error, title, text, t("Contact support"), onLink = onSupport)
@@ -103,7 +104,9 @@ fun BillingRow(service: ServiceDetails, now: Long, onClick: () -> Unit) = Item(t
 
 private fun billingText(service: ServiceDetails, now: Long): String {
     val date = formats.millis(service.renewsAt)
+    val ends = formats.millis(service.cancelAt)?.takeIf { it > now }
     return when {
+        ends != null -> t("Ends on {0}", formats.day(ends))
         service.free && service.renewsAt == null -> t("Free indefinitely")
         date == null -> t(if (service.autoRenew) "Automatic renewal is on." else "Automatic renewal is off.")
         service.pastDue && date < now -> t("Was due on {0}", formats.day(date))

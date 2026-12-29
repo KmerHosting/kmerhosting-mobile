@@ -30,6 +30,7 @@ import com.kmerhosting.app.ui.components.Skeleton
 import com.kmerhosting.app.ui.components.TopBar
 import com.kmerhosting.app.ui.i18n.formats
 import com.kmerhosting.app.ui.i18n.t
+import com.kmerhosting.app.ui.i18n.tn
 import com.kmerhosting.app.ui.icons.Carbon
 import com.kmerhosting.app.ui.nav.Tab
 import com.kmerhosting.app.ui.platform.LocalPlatform
@@ -61,6 +62,7 @@ internal fun viewOf(document: BillingDocument) = DocumentView(
             else -> document.status.replaceFirstChar { it.uppercase() }
         },
         t("Product") to t(productName(document.product)),
+        document.billingMonths?.takeIf { it > 0 }?.let { t("Period") to tn(it, "1 month", "{0} months") },
     ),
     if (document.description.isBlank()) "" else movementText(Movement.of(document.description)),
 )

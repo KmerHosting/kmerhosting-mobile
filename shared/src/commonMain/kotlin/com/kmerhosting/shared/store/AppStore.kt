@@ -115,10 +115,10 @@ class AppStore(private val api: AccountApi, private val backend: Backend, privat
         AccountData(withDates(summary.await()), live.await() ?: before?.live.orEmpty(), renewals.await() ?: before?.renewals.orEmpty(), clock.now())
     }
 
-    /** "Its data is kept until Jan 16": one more call, only when a service needs it. */
+    /** "Its data is kept until Jan 16": one more call, only when the summary does not say it. */
     private suspend fun withDates(summary: Summary): Summary {
         val kinds = setOf(Service.Kind.Kvm, Service.Kind.Hosting, Service.Kind.Reseller, Service.Kind.Email)
-        fun Service.needsDate() = status == "suspended" && kind in kinds && dataKeptUntil == null
+        fun Service.needsDate() = status == "suspended" && kind in kinds && dataKeptUntil == null && suspensionSource == null
         if (summary.services.none { it.needsDate() }) return summary
         val dates = runCatching { api.dataKeptUntil() }.getOrNull() ?: return summary
         return summary.copy(services = summary.services.map { if (it.needsDate()) it.copy(dataKeptUntil = dates[it.uuid]) else it })

@@ -27,6 +27,10 @@ data class BillingDocument(
     @SerialName("amount_usd_micros") val amountMicros: Long = 0,
     val description: String = "",
     @SerialName("issued_at") val issuedAt: String? = null,
+    /** Service it is about, when the server says it. */
+    val serviceId: String? = null,
+    /** Period paid, when there is one. */
+    val billingMonths: Int? = null,
 ) {
     enum class Kind(val code: String, val word: String) {
         Invoice("invoice", "Invoice"),

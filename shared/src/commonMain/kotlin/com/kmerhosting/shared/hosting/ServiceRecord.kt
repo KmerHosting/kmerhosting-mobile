@@ -23,6 +23,8 @@ data class ServiceRecord(
     @SerialName("auto_renew") val autoRenew: Boolean = false,
     @SerialName("grace_ends_at") val graceEndsAt: String? = null,
     val details: Details? = null,
+    @SerialName("suspension_source") val suspensionSource: String? = null,
+    @SerialName("cancel_at") val cancelAt: String? = null,
 ) {
     @Serializable
     data class Details(@SerialName("control_panel") val controlPanel: String? = null)

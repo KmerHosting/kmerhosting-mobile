@@ -16,16 +16,22 @@ class ApiError(
     /** HTTP status; 0 when nobody answered. */
     val status: Int = 0,
     val details: JsonObject? = null,
+    /** Seconds to wait before another try, when the server says it. */
+    val retryAfterSeconds: Int? = null,
 ) : Exception(code) {
     val offline: Boolean get() = status == 0
     val sessionEnded: Boolean get() = status == 401
     val forbidden: Boolean get() = code == "member_permission_required" || code == "member_route_not_allowed"
     val tooMany: Boolean get() = status == 429
 
+    /** [retryAfterSeconds] in minutes, rounded up; null when the server does not say it. */
+    val waitMinutes: Int? get() = retryAfterSeconds?.let { (it - 1) / 60 + 1 }
+
     companion object {
         const val NO_ANSWER = "network_error"
 
-        fun of(status: Int, body: String): ApiError {
+        /** [retryAfter]: the header of this name. */
+        fun of(status: Int, body: String, retryAfter: String? = null): ApiError {
             val root = runCatching { json.parseToJsonElement(body).jsonObject }.getOrNull()
             // Edge Functions: {"error":{"code","message","details"}}. Supabase Auth: {"code","message"} or {"error_code","msg"}.
             val nested = root?.get("error") as? JsonObject
@@ -33,8 +39,12 @@ class ApiError(
             fun word(name: String) = (source?.get(name) as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
             val code = word("code") ?: word("error_code") ?: word("error") ?: "http_$status"
             val text = word("message") ?: word("msg") ?: word("error_description") ?: word("error") ?: ""
-            return ApiError(code, text, status, source?.get("details") as? JsonObject)
+            val details = source?.get("details") as? JsonObject
+            return ApiError(code, text, status, details, (details?.int("retryAfterSeconds") ?: seconds(retryAfter))?.takeIf { it > 0 })
         }
+
+        /** The header may also hold a date: a clock that is wrong would give any wait, so it is left out. */
+        internal fun seconds(retryAfter: String?): Int? = retryAfter?.trim()?.toIntOrNull()
     }
 }
 

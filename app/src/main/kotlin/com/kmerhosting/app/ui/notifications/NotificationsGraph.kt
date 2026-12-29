@@ -40,15 +40,15 @@ private fun Notifications(store: NotificationsStore) {
     var filter by remember { mutableStateOf(EventFilter.All) }
     var selected by remember { mutableStateOf<Set<String>?>(null) }
     var confirming by remember { mutableStateOf(false) }
-    val unread = filter == EventFilter.Unread
-    LaunchedEffect(store, unread) { store.refresh(unread, keepOlder = true) }
-    WhenBackOnline { store.refresh(unread, keepOlder = true) }
+    val source = state.source(filter)
+    LaunchedEffect(store, source) { store.refresh(source, keepOlder = true) }
+    WhenBackOnline { store.refresh(source, keepOlder = true) }
 
-    val feed = if (unread) state.unread else state.all
-    // The other filters work on the lines already here, and older pages come until the screen is full.
-    val shown = feed.events?.filter { filter.accepts(it, services) }
-    val searching = shown?.isEmpty() == true && feed.hasMore && feed.error == null
-    LaunchedEffect(searching, feed.events?.size) { if (searching) store.more(unread) }
+    val feed = state.of(source)
+    // The lines already here are shown at once, and older pages come until the screen is full.
+    val shown = state.lines(source)?.filter { filter.accepts(it, services) }
+    val searching = shown?.isEmpty() == true && feed.error == null && (feed.hasMore || feed.events == null)
+    LaunchedEffect(searching, feed.events?.size) { if (searching) store.more(source) }
 
     val read = rememberAction {
         val chosen = selected
@@ -87,8 +87,8 @@ private fun Notifications(store: NotificationsStore) {
             onRead = { read() },
             onConfirm = { confirming = it },
             onDelete = { delete() },
-            onRetry = { scope.launch { store.refresh(unread) } },
-            onMore = { scope.launch { store.more(unread) } },
+            onRetry = { scope.launch { store.refresh(source) } },
+            onMore = { scope.launch { store.more(source) } },
         ),
     )
 }

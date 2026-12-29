@@ -22,15 +22,21 @@ class SupportApi(private val backend: Backend, private val http: HttpEngine) {
 
     suspend fun view(id: String): TicketThread = thread(call("view", "ticketId" to id, repeat = Repeat.Read))
 
-    /** Never sent twice by itself: the customer would have two requests. */
-    suspend fun create(department: Department, subject: String, message: String, files: List<Upload>): CreatedTicket {
-        val answer = call("tickets", "recipient" to department.email, "subject" to subject, "message" to message, "attachments" to files.map(::file), timeoutMillis = timeout(files))
+    /**
+     * Never sent twice by itself: the customer would have two requests. [key] belongs to one draft: the server
+     * answers a second try with the first result. An older server ignores it, and [serviceId] too.
+     */
+    suspend fun create(department: Department, subject: String, message: String, files: List<Upload>, serviceId: String?, key: String): CreatedTicket {
+        val answer = call(
+            "tickets", "recipient" to department.email, "subject" to subject, "message" to message, "attachments" to files.map(::file),
+            "serviceId" to serviceId, "requestKey" to key, timeoutMillis = timeout(files),
+        )
         return CreatedTicket(answer.str("ticketId").orEmpty(), answer.str("reference").orEmpty())
     }
 
-    /** Also opens a closed request again. */
-    suspend fun reply(id: String, message: String, files: List<Upload>): TicketThread =
-        thread(call("reply", "ticketId" to id, "message" to message, "attachments" to files.map(::file), timeoutMillis = timeout(files)))
+    /** Also opens a closed request again. [key]: same as for [create]. */
+    suspend fun reply(id: String, message: String, files: List<Upload>, key: String): TicketThread =
+        thread(call("reply", "ticketId" to id, "message" to message, "attachments" to files.map(::file), "requestKey" to key, timeoutMillis = timeout(files)))
 
     suspend fun close(id: String): TicketThread = thread(call("close", "ticketId" to id, repeat = Repeat.Write))
 

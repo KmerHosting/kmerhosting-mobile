@@ -17,7 +17,7 @@ class AccountApi(private val backend: Backend) {
 
     /** Creates the profile at the first sign-in; harmless afterwards. */
     suspend fun ensureProfile(language: String?, newsletter: Boolean? = null) {
-        backend.call(CORE, "/auth/profile/ensure", body("preferredLanguage" to language, "newsletterOptIn" to newsletter), Repeat.Write, personal = true)
+        backend.call(CORE, "/auth/profile/ensure", body("client" to "mobile", "preferredLanguage" to language, "newsletterOptIn" to newsletter), Repeat.Write, personal = true)
     }
 
     suspend fun summary(): Summary {

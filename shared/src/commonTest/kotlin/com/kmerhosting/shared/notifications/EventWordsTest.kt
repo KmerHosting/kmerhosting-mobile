@@ -49,6 +49,18 @@ class EventWordsTest {
     }
 
     @Test
+    fun aNewSignInSaysWhere() {
+        fun event(vararg details: Pair<String, Any?>) = Event("central:9", "dashboard", "New sign-in", "Someone signed in.", type = "new_sign_in", metadata = body(*details))
+        val full = event("browser" to "Chrome", "device" to "Windows", "ip" to "2c0f:2a80:10:5a00::1")
+        assertEquals(Words("New sign-in", "Chrome on Windows, 2c0f:2a80:10…"), words().list(full))
+        assertEquals(Words("New sign-in to your account", "Chrome on Windows, 2c0f:2a80:10…. Was it you?"), words().phone(full))
+        assertEquals("KmerHosting on Pixel 8", words().phone(event("browser" to "KmerHosting", "device" to "Pixel 8")).text)
+        assertEquals("Someone signed in.", words().list(event("ip" to "41.202.0.1")).text)
+        assertEquals("Someone signed in.", words().list(event().copy(metadata = null)).text)
+        assertEquals(AlertCategory.Security, AlertCategory.of(full))
+    }
+
+    @Test
     fun unknownServiceKeepsTheServersWords() {
         val event = Event("central:7", "hosting", "Service suspended", "old-site is now suspended.", type = "service_suspended", metadata = body("serviceId" to TICKET))
         assertEquals(Words("Service suspended", "old-site is now suspended."), words().list(event))

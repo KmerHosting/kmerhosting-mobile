@@ -20,6 +20,8 @@ data class Event(
     val actionUrl: String? = null,
     /** "service_renewal_reminder"; null when the server did not say. */
     val type: String? = null,
+    /** When it was written; null when the server did not say. */
+    val createdAt: String? = null,
     val metadata: JsonObject? = null,
 ) {
     val unread: Boolean get() = readAt == null
@@ -72,9 +74,16 @@ enum class EventArea {
     }
 }
 
-/** Chips above the list. [label] is an English key. */
-enum class EventFilter(val label: String) {
-    All("All"), Unread("Unread"), Vps("VPS"), Hosting("Hosting"), Domains("Domains"), Billing("Billing");
+/**
+ * Chips above the list. [label] is an English key. [products]: every product whose events can belong to the chip,
+ * asked to the server; [accepts] then chooses, because one product also writes about the services of others.
+ */
+enum class EventFilter(val label: String, val products: List<String>? = null) {
+    All("All"), Unread("Unread"),
+    Vps("VPS", listOf("lxc", "kvm", "hosting")),
+    Hosting("Hosting", listOf("hosting", "ssl")),
+    Domains("Domains", listOf("domain", "hosting")),
+    Billing("Billing", listOf("billing", "dashboard", "hosting", "domain"));
 
     fun accepts(event: Event, services: List<Service>): Boolean = when (this) {
         All -> true

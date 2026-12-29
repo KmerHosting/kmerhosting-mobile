@@ -77,7 +77,12 @@ interface Platform {
     fun openNotificationSettings()
 
     fun signInWithGoogle(onResult: (OutsideSignIn) -> Unit)
+
+    /** Opens the page of the app in Google Play. */
     fun startUpdate()
+
+    /** Installed from Google Play, which can then update it. */
+    val fromStore: Boolean
 
     /** Name of a country in the language of the app. */
     fun countryName(code: String): String

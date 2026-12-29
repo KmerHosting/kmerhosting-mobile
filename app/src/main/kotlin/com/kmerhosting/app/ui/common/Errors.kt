@@ -1,6 +1,7 @@
 package com.kmerhosting.app.ui.common
 
 import com.kmerhosting.app.ui.i18n.t
+import com.kmerhosting.app.ui.i18n.tn
 import com.kmerhosting.shared.net.ApiError
 
 /** [ApiError.code] of an action that was not even sent, because the phone has no network. */
@@ -20,9 +21,15 @@ fun errorText(error: ApiError): String = when (error.code) {
     "internal_error", "unreadable_answer", "member_access_unavailable" -> t("Something went wrong")
     else -> when {
         error.sessionEnded -> t("Your session has ended")
-        error.tooMany -> t("Too many attempts")
+        error.tooMany -> tooManyText(error)
         // Some refusals repeat their code instead of a sentence: nothing a customer should read.
         error.text.isBlank() || error.text == error.code || ' ' !in error.text.trim() -> t("Something went wrong")
         else -> error.text
     }
+}
+
+/** With the time to wait when the server gives it. */
+fun tooManyText(error: ApiError): String {
+    val minutes = error.waitMinutes ?: return t("Too many attempts")
+    return tn(minutes, "For your security, wait 1 minute before you try again.", "For your security, wait {0} minutes before you try again.")
 }

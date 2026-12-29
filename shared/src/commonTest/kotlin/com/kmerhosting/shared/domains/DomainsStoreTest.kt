@@ -154,6 +154,23 @@ class DomainsStoreTest {
     }
 
     @Test
+    fun recordsOfTheEmailAreLockedByTheServer() = runTest {
+        val mail = """{"id":"r2","name":"@","type":"MX","contents":["10 mail.kmerhosting.com"],"ttl":3600"""
+        val signature = """{"id":"r3","name":"dkim._domainkey","type":"TXT","contents":["mine"],"ttl":3600}"""
+        fun DomainsStore.locked() = state(service).value.zone!!.protectingEmail(true).records.filter { it.readOnly }.map { it.type }
+        // An older server marks nothing: the app recognises them.
+        zone("$mail}", signature)
+        val store = native()
+        assertEquals(listOf("MX", "TXT"), store.locked())
+        // Marked meanwhile: the refusal brings the lock to the list.
+        answer("DELETE /domains/d1/dns/r2", """{"error":{"code":"managed_dns_record","message":"No"}}""", 409)
+        zone("$mail,\"managed\":true}", signature)
+        assertEquals(DomainErrors.MANAGED, assertFailsWith<ApiError> { store.delete(service, DnsRecord("MX", "@", "mail.kmerhosting.com", 3600, 10)) }.code)
+        assertEquals(listOf("MX"), store.locked())
+        assertTrue(store.state(service).value.zone!!.records.single { it.type == "MX" }.email)
+    }
+
+    @Test
     fun anEditAtThePartnerSavesThenRemoves() = runTest {
         val store = partner()
         answer("/dns/save", """{"accepted":true}""")

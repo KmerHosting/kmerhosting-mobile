@@ -33,7 +33,13 @@ data class ServiceDetails(private val service: Service, private val record: Serv
     val createdAt: String? get() = record?.activatedAt ?: record?.createdAt
     val renewsAt: String? get() = if (record != null) record.renewsAt else service.renewsAt
     val autoRenew: Boolean get() = record?.autoRenew ?: service.autoRenew
-    val keptUntil: String? get() = record?.graceEndsAt
+    val keptUntil: String? get() = record?.graceEndsAt ?: service.dataKeptUntil
+
+    /** Day a planned cancellation takes effect. */
+    val cancelAt: String? get() = record?.cancelAt ?: service.cancelAt
+
+    /** The suspension comes from an unpaid renewal; null when the server does not say why. */
+    val unpaid: Boolean? get() = (record?.suspensionSource ?: service.suspensionSource)?.let { it == "billing" }
 
     val phase: Phase get() = when {
         status in setOf("pending", "provisioning", "processing") -> Phase.Preparing

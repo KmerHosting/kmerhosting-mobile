@@ -1,5 +1,6 @@
 package com.kmerhosting.shared.account
 
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** Answer of `/account/summary`: what the home, the services list and the account need. */
@@ -67,8 +68,12 @@ data class Service(
     val managementId: String? = null,
     /** Suspended service: day its data is deleted, when it is known. */
     val dataKeptUntil: String? = null,
+    /** Day a cancellation takes effect, when one is planned. */
+    val cancelAt: String? = null,
+    /** Who suspended it: "billing", "admin", "cancellation", "provider" or "inactivity"; null when it is not said. */
+    val suspensionSource: String? = null,
     /** Email only, when it is known. */
-    val mailboxes: Int? = null,
+    @SerialName("mailboxCount") val mailboxes: Int? = null,
 ) {
     val uuid: String get() = id.substringAfter(':')
 

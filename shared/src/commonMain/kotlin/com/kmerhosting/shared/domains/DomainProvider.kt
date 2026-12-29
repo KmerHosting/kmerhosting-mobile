@@ -28,6 +28,9 @@ object DomainErrors {
     /** Nobody can tell yet whether the change was made. */
     const val UNCONFIRMED = "unconfirmed"
     const val RECORD_GONE = "dns_record_not_found"
+
+    /** Kept by KmerHosting for the email of the domain. */
+    const val MANAGED = "managed_dns_record"
     const val NOT_CONNECTED = "provider_not_connected"
     const val ZONE_UNAVAILABLE = "zone_unavailable"
 }

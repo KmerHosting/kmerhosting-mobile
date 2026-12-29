@@ -49,4 +49,19 @@ class EmailTest {
         assertTrue(assertFailsWith<ApiError> { EmailApi(phone.kmer.backend, phone).changePassword("b1", " 12345678 ") }.offline)
         assertTrue("\" 12345678 \"" in phone.sent.single().body!!)
     }
+
+    @Test
+    fun refusalsOfAPasswordHaveACodeAndKeepTheSession() = runTest {
+        suspend fun refusal(code: String): ApiError {
+            val phone = FakeProducts(401, """{"error":{"code":"$code","message":"No."}}""")
+            return assertFailsWith<ApiError> { EmailApi(phone.kmer.backend, phone).changePassword("b1", "1234567890") }.also {
+                assertEquals(1, phone.sent.size)
+                assertTrue(phone.kmer.sessions.session != null)
+            }
+        }
+        assertEquals(PasswordProblem.TooShort, PasswordProblem.of(refusal("password_too_short")))
+        assertEquals(PasswordProblem.TooLong, PasswordProblem.of(refusal("password_too_long")))
+        assertNull(PasswordProblem.of(refusal("mailbox_not_found")))
+        assertNull(PasswordProblem.of(refusal("product_request_failed")))
+    }
 }
