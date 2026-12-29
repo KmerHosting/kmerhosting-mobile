@@ -125,6 +125,7 @@ fun emailProblemText(problem: EmailProblem): String = when (problem) {
     EmailProblem.Invalid -> t("This email address doesn't look valid. Please check it and try again.")
     EmailProblem.Disposable -> t("We can't accept temporary or disposable email addresses. Please sign up with a permanent email address (for example Gmail, Outlook or your company email).")
     EmailProblem.NotAccepted -> t("Sign-ups with this email provider aren't accepted. Please use another address (for example Gmail, Outlook or your company email), or contact support.")
+    EmailProblem.Deleted -> t("This email address belonged to a deleted account and can't be used yet. Please use another address.")
 }
 
 private fun prefilled(calling: String?) = if (calling.isNullOrEmpty()) "" else "+$calling"

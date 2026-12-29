@@ -3,7 +3,7 @@ package com.kmerhosting.shared.auth
 import com.kmerhosting.shared.net.ApiError
 
 /** Why an address cannot open an account. */
-enum class EmailProblem { Invalid, Disposable, NotAccepted }
+enum class EmailProblem { Invalid, Disposable, NotAccepted, Deleted }
 
 object Emails {
     // Permanent providers that KmerHosting does not accept.
@@ -54,6 +54,7 @@ object Emails {
         error.code == "email_address_invalid" || Regex("email address doesn.t look valid", RegexOption.IGNORE_CASE).containsMatchIn(error.text) -> EmailProblem.Invalid
         error.text.contains("temporary or disposable email", ignoreCase = true) -> EmailProblem.Disposable
         Regex("email provider aren.t accepted", RegexOption.IGNORE_CASE).containsMatchIn(error.text) -> EmailProblem.NotAccepted
+        Regex("can.t be used to create a new account until", RegexOption.IGNORE_CASE).containsMatchIn(error.text) -> EmailProblem.Deleted
         else -> null
     }
 }

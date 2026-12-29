@@ -6,6 +6,7 @@ import com.kmerhosting.shared.net.ApiError
 import com.kmerhosting.shared.net.HttpRequest
 import com.kmerhosting.shared.net.NoAnswer
 import com.kmerhosting.shared.net.body
+import io.ktor.http.decodeURLQueryComponent
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlinx.coroutines.CoroutineScope
@@ -57,7 +58,7 @@ class SignIn(private val kmer: Kmer, private val scope: CoroutineScope) {
         if (code != null) return attempt(provider) { kmer.auth.exchange(code, pending.substringAfter(' ')) }
         if (parameter(link, "error") == "access_denied" && reason in setOf("access_denied", "user_cancelled")) return null
         report(provider, "failure", "", reason.orEmpty())
-        return SignInRefusal(if (reason == "user_banned") SignInProblem.Suspended else SignInProblem.Unavailable, provider)
+        return SignInRefusal(if (reason == "user_banned") SignInProblem.Suspended else SignInProblem.Unavailable, provider, ApiError(reason.orEmpty(), parameter(link, "error_description")?.decodeURLQueryComponent(plusIsSpace = true).orEmpty(), 422))
     }
 
     private suspend fun attempt(method: String, email: String = "", call: suspend () -> Session): SignInRefusal? {

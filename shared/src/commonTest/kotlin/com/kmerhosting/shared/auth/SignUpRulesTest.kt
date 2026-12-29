@@ -59,6 +59,7 @@ class SignUpRulesTest {
         assertEquals(EmailProblem.Disposable, Emails.problem("a@mail.yopmail.com"))
         assertEquals(EmailProblem.NotAccepted, Emails.problem("a@proton.me"))
         assertEquals(EmailProblem.Disposable, Emails.refusal(ApiError("unexpected_failure", "We can't accept temporary or disposable email addresses.", 400)))
+        assertEquals(EmailProblem.Deleted, Emails.refusal(ApiError("unexpected_failure", "This email address can't be used to create a new account until 2027-03-29.", 400)))
         assertNull(Emails.refusal(ApiError("weak_password", "Password should be longer", 422)))
     }
 

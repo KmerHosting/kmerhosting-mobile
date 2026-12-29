@@ -101,7 +101,7 @@ internal object EventTypes {
     val credited = setOf("camerpay_topup_completed", "referral_welcome_credit", "campaign_topup_bonus", "spending_cashback")
     val suspended = setOf("service_suspended", "overdue_service_suspended", "service_admin_suspended")
     val cancelled = setOf("service_cancelled", "provider_instance_removed")
-    val active = setOf("service_admin_unsuspended", "service_cancellation_revoked", "hosting_activated", "free_hosting_reactivated")
+    val active = setOf("service_admin_unsuspended", "service_cancellation_revoked", "service_activated", "hosting_activated", "free_hosting_reactivated")
     val renewed = setOf("service_renewal_succeeded")
     val notRenewed = setOf("service_renewal_issue", "service_renewal_failed", "renewal_payment_deadline")
     val autoOn = setOf("auto_renew_enabled", "service_auto_renew_enabled")
@@ -114,7 +114,7 @@ internal object EventTypes {
             AlertCategory.Suspensions,
             suspended + cancelled + setOf(
                 "service_grace_expired", "service_terminated", "service_admin_unsuspended", "service_cancellation_scheduled",
-                "service_cancellation_revoked", "provider_cancellation_failed", "free_hosting_reactivated",
+                "service_cancellation_revoked", "provider_cancellation_failed", "free_hosting_reactivated", "free_vps_unused", "service_deletion_reminder",
             ),
         )
         put(AlertCategory.Replies, setOf("support_reply"))
@@ -122,7 +122,7 @@ internal object EventTypes {
             AlertCategory.Orders,
             credited + setOf(
                 "camerpay_topup_failed", "camerpay_topup_cancelled", "camerpay_topup_refunded", "credit_adjusted", "card_payment_reversal",
-                "hosting_reseller_order_paid", "hosting_activated", "hosting_provisioning_refunded", "hosting_storage_added", "account_credit_required",
+                "hosting_reseller_order_paid", "service_activated", "hosting_activated", "hosting_provisioning_refunded", "hosting_storage_added", "account_credit_required",
             ),
         )
         put(

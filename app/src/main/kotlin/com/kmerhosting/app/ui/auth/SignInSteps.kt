@@ -7,6 +7,7 @@ import com.kmerhosting.app.ui.platform.OutsideSignIn
 import com.kmerhosting.app.ui.platform.Platform
 import com.kmerhosting.shared.Kmer
 import com.kmerhosting.shared.auth.SignIn
+import com.kmerhosting.shared.auth.Emails
 import com.kmerhosting.shared.auth.SignInProblem
 import com.kmerhosting.shared.auth.SignInRefusal
 import kotlinx.coroutines.CoroutineScope
@@ -175,6 +176,8 @@ internal class SignInSteps(private val kmer: Kmer, private val platform: Platfor
                 else -> ::submit
             }
             SignInProblem.Unavailable -> when {
+                // A new customer whose address is not accepted: Google and GitHub give the reason too.
+                refusal.error?.let(Emails::refusal) != null -> trouble = emailProblemText(Emails.refusal(refusal.error!!)!!)
                 refusal.browserMayHelp -> openBrowser("google")
                 refusal.method == "google" -> trouble = "We could not complete the Google sign-in."
                 refusal.method == "github" -> trouble = "We could not complete the GitHub sign-in."
