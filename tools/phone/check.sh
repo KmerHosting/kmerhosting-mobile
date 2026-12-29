@@ -27,7 +27,7 @@ touch_text() {
   adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
 
-if [ "${1:-all}" != gallery ]; then
+if [ "${1:-all}" != gallery ] && [ "${1:-all}" != store ]; then
   adb logcat -c
   adb shell am start -W -n $APP/.MainActivity | grep -E "TotalTime|Status"
   sleep 1; shot a01-start
@@ -48,7 +48,7 @@ if [ "${1:-all}" != gallery ]; then
   adb logcat -d -v brief | grep -iE "chromium|KmerHosting" | grep -iE "error|fail|refused" | head -20
 fi
 
-if [ "${1:-all}" != app ] && [ -n "${SCENES:-}" ]; then
+if [ "${1:-all}" != app ] && [ "${1:-all}" != store ] && [ -n "${SCENES:-}" ]; then
   adb shell am force-stop $APP
   for s in $SCENES; do
     n=${s%:*}; m=${s#*:}; [ "$m" = d ] && dark=true || dark=false
@@ -56,4 +56,26 @@ if [ "${1:-all}" != app ] && [ -n "${SCENES:-}" ]; then
     sleep 1.2; shot "g$n-$m"
   done
   adb logcat -d -v brief AndroidRuntime:E "*:S" | head -60
+fi
+
+# Pictures of the store page: real screens with invented customers, 1080 x 1920, full battery and network, no alert.
+if [ "${1:-all}" = store ]; then
+  adb shell wm size 1080x1920
+  adb shell wm density 440
+  adb shell settings put global sysui_demo_allowed 1
+  demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+  demo enter
+  demo clock -e hhmm 1024
+  demo network -e wifi show -e level 4 -e fully true
+  demo network -e mobile show -e datatype none -e level 4 -e fully true
+  demo battery -e level 100 -e plugged false
+  demo notifications -e visible false
+  for l in en fr; do
+    for s in $SCENES; do
+      n=${s%:*}; m=${s#*:}; [ "$m" = d ] && dark=true || dark=false
+      adb shell am start -n $APP/.GalleryActivity --es scene "$n" --ez dark $dark --es language $l > /dev/null
+      sleep 3; shot "store-$l-$n-$m"
+    done
+  done
+  adb logcat -d -v brief AndroidRuntime:E "*:S" | head -40
 fi

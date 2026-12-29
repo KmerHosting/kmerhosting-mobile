@@ -10,6 +10,9 @@ import android.text.format.DateFormat
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -48,6 +51,9 @@ import java.util.Locale
 class GalleryActivity : FragmentActivity() {
     private var asked by mutableStateOf("4.1" to false)
 
+    /** For the pictures of the store page: another language, and the bars of this phone. */
+    private var language by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val platform = AndroidPlatform(this, NoStore).apply { register() }
@@ -57,16 +63,18 @@ class GalleryActivity : FragmentActivity() {
             val style = if (dark) SystemBarStyle.dark(0) else SystemBarStyle.light(0, 0)
             enableEdgeToEdge(style, style)
             val scene = allScenes.first { it.number == number }
-            key(asked) {
+            val spoken = language ?: scene.language
+            key(asked, language) {
                 remember {
-                    applyLanguage(scene.language)
-                    I18n.formats = JvmFormats(Locale.forLanguageTag(scene.language), ZoneId.of("Africa/Douala"), now = { NOW }, pattern = DateFormat::getBestDateTimePattern)
+                    applyLanguage(spoken)
+                    I18n.formats = JvmFormats(Locale.forLanguageTag(spoken), ZoneId.of("Africa/Douala"), now = { NOW }, pattern = DateFormat::getBestDateTimePattern)
                 }
+                val system = WindowInsets.systemBars.asPaddingValues()
                 // Same bars as the approved pictures, so that both can be compared.
                 CompositionLocalProvider(
                     LocalPlatform provides platform, LocalMotion provides false, LocalSettings provides Settings(NoStore), LocalNavigator provides remember { newNavigator() },
                     LocalKmer provides remember { Kmer(NoNetwork, NoStore, NoStore, NoStore, object : Clock { override fun now() = NOW }, JvmCrypto, "KmerHosting") },
-                    LocalBars provides WindowBars(44.dp, 22.dp, scene.keyboard.dp),
+                    LocalBars provides if (language == null) WindowBars(44.dp, 22.dp, scene.keyboard.dp) else WindowBars(system.calculateTopPadding(), system.calculateBottomPadding()),
                     LocalDensity provides Density(LocalDensity.current.density, scene.fontScale),
                 ) { KhSurface(dark, remember { fonts() }) { scene.content() } }
             }
@@ -79,6 +87,7 @@ class GalleryActivity : FragmentActivity() {
     }
 
     private fun read(intent: Intent) {
+        language = intent.getStringExtra("language")
         intent.getStringExtra("scene")?.let { asked = it to intent.getBooleanExtra("dark", false) }
     }
 }

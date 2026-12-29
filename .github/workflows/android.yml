@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -44,7 +46,7 @@ jobs:
           [ -f ~/trial.keystore ] || keytool -genkeypair -keystore ~/trial.keystore -storetype PKCS12 -storepass "$TRIAL_KEYSTORE_PASSWORD" -alias trial -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=KmerHosting trial"
           TRIAL_KEYSTORE=~/trial.keystore ./gradlew :app:assembleRelease --stacktrace
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/KmerHosting-$(cat version.txt)-${GITHUB_RUN_NUMBER}.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/KmerHosting-$(cat version.txt)-$(git rev-list --count HEAD).apk"
           keytool -list -v -keystore ~/trial.keystore -storepass "$TRIAL_KEYSTORE_PASSWORD" | grep -E "SHA1:|SHA256:"
           ls -l dist
 

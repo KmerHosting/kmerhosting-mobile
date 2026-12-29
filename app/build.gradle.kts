@@ -5,7 +5,8 @@ plugins {
 }
 
 val appVersion = rootProject.file("version.txt").readText().trim()
-val build = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+// Number of commits: it only grows, and it is the same for the trial and the Play Store version.
+val build = providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }.standardOutput.asText.get().trim().toInt()
 
 android {
     namespace = "com.kmerhosting.app"
@@ -21,14 +22,22 @@ android {
         versionName = appVersion
     }
 
-    // Key of the trial versions only. The Play Store key is separate and never in this repository.
+    // Two keys, never in this repository: one for the trial versions, one that proves to Google Play who sends a
+    // version. The key that signs what customers install is held by Google.
     val trialKey = System.getenv("TRIAL_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
+    val uploadKey = System.getenv("UPLOAD_KEYSTORE")?.let(::file)?.takeIf { it.exists() }
     signingConfigs {
         if (trialKey != null) create("trial") {
             storeFile = trialKey
             storePassword = System.getenv("TRIAL_KEYSTORE_PASSWORD")
             keyAlias = "trial"
             keyPassword = System.getenv("TRIAL_KEYSTORE_PASSWORD")
+        }
+        if (uploadKey != null) create("upload") {
+            storeFile = uploadKey
+            storePassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
+            keyAlias = "upload"
+            keyPassword = System.getenv("UPLOAD_KEYSTORE_PASSWORD")
         }
     }
 
@@ -37,7 +46,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            if (trialKey != null) signingConfig = signingConfigs.getByName("trial")
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.findByName("trial")
         }
     }
 

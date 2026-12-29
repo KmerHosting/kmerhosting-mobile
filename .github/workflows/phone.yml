@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "app, gallery or all"
+        description: "app, gallery, store or all"
         default: app
       scenes:
         description: "Screens of the gallery, such as 5.1:l 5.1:d"
@@ -26,6 +26,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -63,7 +65,15 @@ jobs:
           python3 - <<'P'
           import base64, glob, io
           from PIL import Image
-          files = sorted(glob.glob("shots/*.png"))
+          # Pictures of the store page: whole and without loss.
+          for f in sorted(glob.glob("shots/store-*.png")):
+              b = io.BytesIO()
+              Image.open(f).convert("RGB").save(b, "WEBP", lossless=True)
+              text = base64.b64encode(b.getvalue()).decode()
+              print("PICTURE", f[6:-4])
+              for j in range(0, len(text), 3000):
+                  print("BYTES", text[j:j + 3000])
+          files = sorted(f for f in glob.glob("shots/*.png") if "store-" not in f)
           for i in range(0, len(files), 6):
               group = [Image.open(f).convert("RGB").resize((390, 844), Image.LANCZOS) for f in files[i:i + 6]]
               sheet = Image.new("RGB", (400 * len(group), 844), (128, 134, 139))

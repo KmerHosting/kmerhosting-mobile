@@ -1,0 +1,51 @@
+name: Play Store
+
+# Makes the signed file (.aab) to send by hand to the Play Console. Nothing is sent to Google from here.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: play
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Tests
+        run: ./gradlew :shared:jvmTest :app:testDebugUnitTest
+      - name: Signed bundle
+        env:
+          KEY: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEY" ]; then
+            printf '%s' "$KEY" | base64 -d > "$RUNNER_TEMP/upload.p12"
+            export UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.p12"
+          fi
+          unset KEY
+          ./gradlew :app:bundleRelease
+          mkdir -p dist
+          file="dist/KmerHosting-$(cat version.txt)-$(git rev-list --count HEAD).aab"
+          cp app/build/outputs/bundle/release/app-release.aab "$file"
+          rm -f "$RUNNER_TEMP/upload.p12"
+          ls -l dist
+          if [ -z "${UPLOAD_KEYSTORE:-}" ]; then
+            echo "::error::The bundle is built but not signed: the secrets UPLOAD_KEYSTORE_BASE64 and UPLOAD_KEYSTORE_PASSWORD are missing."
+            exit 1
+          fi
+          keytool -printcert -jarfile "$file" | grep -E "SHA1:|SHA256:"
+      - uses: actions/upload-artifact@v7
+        with:
+          path: dist/*.aab
+          archive: false
+          retention-days: 30
