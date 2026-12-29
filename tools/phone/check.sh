@@ -90,17 +90,17 @@ if [ "${1:-all}" = store ]; then
   adb shell wm density 440
   adb shell settings put global sysui_demo_allowed 1
   demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
-  # Repeated before each picture: a busy machine can miss one of these requests. It starts over each time,
-  # or a second Wi-Fi sign appears.
+  # The machine is still busy after its start, and misses requests: wait, then ask for the clock and the battery each
+  # time. The network is asked once, or a second Wi-Fi sign appears.
   clean_bar() {
-    demo exit; sleep 1
     demo enter
     demo clock -e hhmm 1024
-    demo network -e wifi show -e level 4 -e fully true
-    demo network -e mobile hide
     demo battery -e level 100 -e plugged false
     demo notifications -e visible false
   }
+  sleep 20; clean_bar; sleep 2
+  demo network -e wifi show -e level 4 -e fully true
+  demo network -e mobile show -e datatype lte -e level 4 -e fully true
   for l in en fr; do
     for s in $SCENES; do
       n=${s%:*}; m=${s#*:}; [ "$m" = d ] && dark=true || dark=false
