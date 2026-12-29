@@ -30,6 +30,8 @@ private fun scene(number: String, view: NotificationsView) = Scene(number) { Not
 /** 11.1 is drawn by Android itself. */
 fun notificationsScenes() = listOf(
     scene("11.2", list),
+    // The French page of the store.
+    scene("11.2f", list.copy(events = events.map { if (it.id == "2") it.copy(message = "Restaurer mon site d’hier") else it })),
     scene("11.3", NotificationsView()),
     scene("11.4", NotificationsView(emptyList())),
     scene("11.5", NotificationsView(emptyList(), EventFilter.Unread)),

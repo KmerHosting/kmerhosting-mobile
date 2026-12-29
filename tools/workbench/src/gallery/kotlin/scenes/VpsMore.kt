@@ -22,9 +22,11 @@ private fun curve(seed: Int, top: Double): List<List<Point>> {
     })
 }
 
-private val usage = UsageView(
-    curve(71, 38.0), curve(222, 72.0), curve(913, 80.0), curve(48, 34.0), "12%", "55%", "1.8 MB/s", "640 KB/s", uptime(21 * 86_400L + 4 * 3_600), "64",
-    listOf("10 AM", "4 PM", "10 PM", "4 AM", "Now"),
+private val usage = usage("1.8 MB/s", "640 KB/s", listOf("10 AM", "4 PM", "10 PM", "4 AM", "Now"))
+
+private fun usage(download: String, upload: String, moments: List<String>) = UsageView(
+    curve(71, 38.0), curve(222, 72.0), curve(913, 80.0), curve(48, 34.0), "12%", "55%", download, upload, uptime(21 * 86_400L + 4 * 3_600), "64",
+    moments,
 )
 
 /** Four hours of measures with a stop in the middle, to see the real computation. */
@@ -60,6 +62,8 @@ private const val PANELS = "\u001b[44;1;37m\u001b[2J\u001b[H┌─ /root ──�
 
 fun vpsMoreScenes() = listOf(
     Scene("5.21") { UsageScreen(UsageRange.Day, UsageContent.Ready(usage)) },
+    // The French page of the store.
+    Scene("5.21f") { UsageScreen(UsageRange.Day, UsageContent.Ready(usage("1,8 Mo/s", "640 Ko/s", listOf("10:00", "16:00", "22:00", "04:00", "Maintenant")))) },
     Scene("5.22") { UsageScreen(UsageRange.Hour, UsageContent.Nothing) },
     Scene("5.23") { AccessScreen(douala) },
     Scene("5.24") { Server { Said(Mood.Ok, "Address copied.") } },

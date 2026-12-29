@@ -68,4 +68,6 @@ fun supportScenes() = listOf(
     Scene("10.91", "de") { TicketsScreen(TicketsView(tickets)) },
     Scene("10.92", "ta") { TicketScreen(open) },
     Scene("10.93", "ar") { TicketsScreen(TicketsView(tickets)) },
+    // The French page of the store.
+    tickets("10.1f", TicketsView(tickets.zip(listOf("Restaurer mon site d’hier", "Transférer mon domaine", "Facture au nom de ma société", "Site lent le soir")) { one, words -> one.copy(subject = words) }, unread = setOf("1"))),
 )

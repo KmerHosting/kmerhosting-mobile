@@ -75,7 +75,7 @@ class GalleryActivity : FragmentActivity() {
             key(asked, language) {
                 remember {
                     applyLanguage(spoken)
-                    I18n.formats = JvmFormats(Locale.forLanguageTag(spoken), ZoneId.of("Africa/Douala"), now = { NOW }, pattern = DateFormat::getBestDateTimePattern)
+                    I18n.formats = JvmFormats(Locale.forLanguageTag(spoken), ZoneId.of("Africa/Douala"), use24Hours = language == "fr", now = { NOW }, pattern = DateFormat::getBestDateTimePattern)
                 }
                 val system = WindowInsets.systemBars.asPaddingValues()
                 // Same bars as the approved pictures, so that both can be compared.

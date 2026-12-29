@@ -8,7 +8,11 @@ class Translator(val language: String, private val texts: Map<String, String> = 
     fun text(english: String, vararg parts: Any?): String {
         val sentence = texts[english] ?: english
         if (parts.isEmpty()) return sentence
-        return PLACE.replace(sentence) { parts.getOrNull(it.groupValues[1].toInt())?.toString() ?: it.value }
+        return PLACE.replace(sentence) {
+            val part = parts.getOrNull(it.groupValues[1].toInt())?.toString() ?: return@replace it.value
+            // "4 janv." at the end of a sentence: one period is enough.
+            if (sentence.getOrNull(it.range.last + 1) == '.') part.removeSuffix(".") else part
+        }
     }
 
     private companion object {

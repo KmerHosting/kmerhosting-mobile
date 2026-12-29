@@ -90,17 +90,22 @@ if [ "${1:-all}" = store ]; then
   adb shell wm density 440
   adb shell settings put global sysui_demo_allowed 1
   demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
-  demo enter
-  demo clock -e hhmm 1024
-  demo network -e wifi show -e level 4 -e fully true
-  demo network -e mobile hide
-  demo battery -e level 100 -e plugged false
-  demo notifications -e visible false
+  # Repeated before each picture: a busy machine can miss one of these requests.
+  clean_bar() {
+    demo enter
+    demo clock -e hhmm 1024
+    demo network -e wifi show -e level 4 -e fully true
+    demo network -e mobile hide
+    demo battery -e level 100 -e plugged false
+    demo notifications -e visible false
+  }
   for l in en fr; do
     for s in $SCENES; do
       n=${s%:*}; m=${s#*:}; [ "$m" = d ] && dark=true || dark=false
-      adb shell am start -n $APP/.GalleryActivity --es scene "$n" --ez dark $dark --es language $l > /dev/null
-      sleep 3; shot "store-$l-$n-$m"
+      # Screens with words written by the customer have a French twin.
+      scene=$n; [ $l = fr ] && case $n in 5.21|10.1|11.2) scene=${n}f ;; esac
+      adb shell am start -n $APP/.GalleryActivity --es scene "$scene" --ez dark $dark --es language $l > /dev/null
+      clean_bar; sleep 3; shot "store-$l-$n-$m"
     done
   done
   adb logcat -d -v brief AndroidRuntime:E "*:S" | head -40
