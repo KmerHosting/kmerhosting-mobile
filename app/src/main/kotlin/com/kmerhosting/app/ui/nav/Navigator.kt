@@ -26,7 +26,10 @@ class Navigator(private val roots: Map<Tab, Route>) {
 
     val current: Route get() = stacks.getValue(tab).lastOrNull() ?: roots.getValue(tab)
     val depth: Int get() = stacks.getValue(tab).size
-    val canGoBack: Boolean get() = handlers.isNotEmpty() || depth > 0 || tab != Tab.Home
+
+    /** True while the sign-in, the lock or a message hides the tabs: Back must not change what is behind. */
+    var covered by mutableStateOf(false)
+    val canGoBack: Boolean get() = handlers.isNotEmpty() || (!covered && (depth > 0 || tab != Tab.Home))
 
     fun open(route: Route) {
         if (current == route) return
@@ -65,7 +68,7 @@ class Navigator(private val roots: Map<Tab, Route>) {
             it()
             return true
         }
-        return up()
+        return !covered && up()
     }
 
     /** Arrow of the title bar. */

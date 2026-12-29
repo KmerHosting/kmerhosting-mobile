@@ -49,6 +49,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kmerhosting.app.ui.i18n.t
 import com.kmerhosting.app.ui.icons.Carbon
 import com.kmerhosting.app.ui.theme.Txt
@@ -136,6 +137,7 @@ fun Field(
     val shape = RoundedCornerShape(12.dp)
     val area = lines > 1
     val style = textStyle(if (mono) 13 else 15, if (area) 22 else 21, color = kh.t1, mono = mono)
+        .let { if (secret && !visible) it.copy(letterSpacing = 3.sp) else it }
     Column(modifier.fillMaxWidth()) {
         if (label != null) {
             Txt(label, size = 13, line = 18, color = kh.t2)
