@@ -52,12 +52,11 @@ jobs:
         if: github.event_name != 'push'
         run: ./gradlew :app:assembleDebug --stacktrace
 
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         if: github.event_name == 'push'
         with:
-          name: KmerHosting-trial
           path: dist/*.apk
-          compression-level: 0
+          archive: false
           retention-days: 30
 
   # A tag publishes the version on the releases page, to install it on a phone.
@@ -68,11 +67,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
-          name: KmerHosting-trial
           path: dist
+          merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" dist/*.apk --prerelease --title "KmerHosting ${GITHUB_REF_NAME#v}" --notes "Trial version for Android 8 or later."
+        # The release may already exist: made on the website, its tag starts this work.
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --prerelease --title "KmerHosting ${GITHUB_REF_NAME#v}" --notes "Trial version for Android 8 or later."
+          gh release upload "$GITHUB_REF_NAME" dist/*.apk --clobber
