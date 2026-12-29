@@ -7,13 +7,21 @@ import com.kmerhosting.shared.format.Translator
 import com.kmerhosting.shared.net.ApiError
 
 /** One notification of the phone. */
-data class Alert(val id: String, val category: AlertCategory, val title: String, val text: String, val target: AlertTarget) {
+data class Alert(
+    val id: String,
+    val category: AlertCategory,
+    val title: String,
+    val text: String,
+    val target: AlertTarget,
+    /** ISO date of the event. */
+    val at: String? = null,
+) {
     companion object {
         /** Null when the event is only for the list. */
         fun of(event: Event, words: EventWords): Alert? {
             val category = AlertCategory.of(event) ?: return null
             val said = words.phone(event)
-            return Alert(event.id, category, said.title, said.text, event.target ?: AlertTarget.Notifications)
+            return Alert(event.id, category, said.title, said.text, event.target ?: AlertTarget.Notifications, event.occurredAt)
         }
     }
 }

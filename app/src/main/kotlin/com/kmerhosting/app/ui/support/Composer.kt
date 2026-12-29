@@ -7,8 +7,10 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -111,10 +113,10 @@ internal fun Rating(view: RatingView, actions: TicketActions) = Panel(padding = 
         return@Panel
     }
     H2(t("Was this request handled well?"))
-    ButtonPair(Modifier.padding(top = 12.dp)) {
+    ButtonPair(Modifier.padding(top = 12.dp).height(IntrinsicSize.Min)) {
         val open = !view.saving && !view.sending
-        KhButton(t("Helpful"), Modifier.weight(1f), if (view.helpful == true) Kind.Tertiary else Kind.Outline, Carbon.ThumbsUp, open || view.helpful == true, height = 44.dp) { if (open) actions.onRate(true) }
-        KhButton(t("Not helpful"), Modifier.weight(1f), if (view.helpful == false) Kind.Tertiary else Kind.Outline, Carbon.ThumbsDown, open || view.helpful == false, height = 44.dp) { if (open) actions.onRate(false) }
+        KhButton(t("Helpful"), Modifier.weight(1f).fillMaxHeight(), if (view.helpful == true) Kind.Tertiary else Kind.Outline, Carbon.ThumbsUp, open || view.helpful == true, height = 44.dp) { if (open) actions.onRate(true) }
+        KhButton(t("Not helpful"), Modifier.weight(1f).fillMaxHeight(), if (view.helpful == false) Kind.Tertiary else Kind.Outline, Carbon.ThumbsDown, open || view.helpful == false, height = 44.dp) { if (open) actions.onRate(false) }
     }
     if (view.helpful != null) {
         Field(
