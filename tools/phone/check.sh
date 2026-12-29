@@ -38,7 +38,7 @@ if [ "${1:-all}" != gallery ]; then
   touch_text "Français"; sleep 3; touch_text "English"; sleep 3
   touch_text "Email address"; sleep 2; adb shell input text "nobody@example.com"; sleep 2; shot a05-typing
   adb shell input keyevent 4; sleep 1; touch_text "Password"; sleep 2; adb shell input text "NotAPassword1"; sleep 1; adb shell input keyevent 4; sleep 12; shot a06-filled
-  touch_text "Sign in"; sleep 4; shot a07a-wait; sleep 14; shot a07-answer
+  touch_text "Sign in"; sleep 4; shot a07a-wait; sleep 40; shot a07-answer
   adb shell cmd uimode night yes; sleep 3; shot a08-dark; adb shell cmd uimode night no; sleep 2
   touch_text "Create an account"; sleep 3; shot a09-register; adb shell input keyevent 4; sleep 2
   touch_text "Continue with GitHub"; sleep 12; shot a11-github; adb shell input keyevent 4; sleep 4; shot a12-back
