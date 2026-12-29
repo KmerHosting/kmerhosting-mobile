@@ -113,7 +113,7 @@ class EventWords(private val texts: Translator, private val formats: Formats, pr
         "zh-Hans", "zh-Hant", "ja" -> "$first。$second"
         "hi", "bn", "pa" -> "$first। $second"
         "ur" -> "$first۔ $second"
-        else -> "$first. $second"
+        else -> "${first.removeSuffix(".")}. $second"
     }
 
     private companion object {
