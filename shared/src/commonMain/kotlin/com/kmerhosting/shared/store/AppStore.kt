@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 
 /** Private files of the app, erased at sign-out. */
 interface Cache {
@@ -97,6 +98,8 @@ class AppStore(private val api: AccountApi, private val backend: Backend, privat
             } else {
                 _state.update { it.copy(error = error) }
             }
+        } catch (_: SerializationException) {
+            _state.update { it.copy(error = ApiError("unreadable_answer", status = 200)) }
         } finally {
             _state.update { it.copy(loading = false) }
             refreshing.unlock()
