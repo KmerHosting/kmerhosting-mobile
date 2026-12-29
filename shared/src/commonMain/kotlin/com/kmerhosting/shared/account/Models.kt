@@ -65,6 +65,10 @@ data class Service(
     val instanceId: String? = null,
     val sourceSystem: String? = null,
     val managementId: String? = null,
+    /** Suspended service: day its data is deleted, when it is known. */
+    val dataKeptUntil: String? = null,
+    /** Email only, when it is known. */
+    val mailboxes: Int? = null,
 ) {
     val uuid: String get() = id.substringAfter(':')
 
