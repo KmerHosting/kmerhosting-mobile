@@ -212,7 +212,7 @@ fun MessagePage(
         Spacer(Modifier.height(20.dp))
         Txt(title, size = 20, line = 28, weight = 600, align = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(8.dp))
-        Txt(text, Modifier.width(290.dp), 14, 21, color = kh.t2, align = androidx.compose.ui.text.style.TextAlign.Center)
+        Txt(text, Modifier.width(294.dp), 14, 21, color = kh.t2, align = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.height(24.dp))
         actions()
     }

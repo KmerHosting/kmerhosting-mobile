@@ -158,7 +158,7 @@ fun SubmittedScreen(reference: String, onView: () -> Unit = {}) = Page({ TopBar(
                 append("\n")
                 withStyle(mono) { append(reference) }
             },
-            Modifier.width(290.dp), 14, 21, color = kh.t2, align = TextAlign.Center,
+            Modifier.width(294.dp), 14, 21, color = kh.t2, align = TextAlign.Center,
         )
         Spacer(Modifier.height(24.dp))
         KhButton(t("View request"), Modifier.defaultMinSize(minWidth = 168.dp), onClick = onView)

@@ -176,15 +176,15 @@ fun Empty(
     Spacer(Modifier.height(20.dp))
     Txt(title, size = 18, line = 24, weight = 600, align = androidx.compose.ui.text.style.TextAlign.Center)
     Spacer(Modifier.height(8.dp))
-    Txt(text, Modifier.widthIn290(), 14, 21, color = kh.t2, align = androidx.compose.ui.text.style.TextAlign.Center)
+    Txt(text, Modifier.textWidth(), 14, 21, color = kh.t2, align = androidx.compose.ui.text.style.TextAlign.Center)
     if (button != null) {
         Spacer(Modifier.height(24.dp))
         KhButton(button, Modifier.defaultMinSize(minWidth = 168.dp), kind, onClick = onClick)
     }
 }
 
-private fun Modifier.widthIn290() = this.then(Modifier.padding(0.dp)).layout { measurable, constraints ->
-    val placeable = measurable.measure(constraints.copy(maxWidth = minOf(constraints.maxWidth, 290.dp.roundToPx()), minWidth = 0))
+private fun Modifier.textWidth() = this.then(Modifier.padding(0.dp)).layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(maxWidth = minOf(constraints.maxWidth, 294.dp.roundToPx()), minWidth = 0))
     layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
