@@ -24,6 +24,7 @@ class GoogleSignIn(private val activity: FragmentActivity, private val crypto: C
     }
 
     suspend fun ask(): OutsideSignIn {
+        if (!Config.GOOGLE_WINDOW) return OutsideSignIn.Failed
         // Google signs the hash; the server compares it with the raw value, so a stolen token is useless.
         val nonce = crypto.random(32).hex()
         val option = GetSignInWithGoogleOption.Builder(Config.GOOGLE_WEB_CLIENT_ID)

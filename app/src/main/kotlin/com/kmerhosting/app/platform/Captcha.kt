@@ -53,7 +53,7 @@ private const val PATIENCE_MILLIS = 45_000L
  * when the check failed or expired.
  */
 @Composable
-fun CaptchaView(round: Int, modifier: Modifier, dark: Boolean, language: String, onToken: (String?) -> Unit) = key(round) {
+fun CaptchaView(round: Int, modifier: Modifier, dark: Boolean, language: String, onToken: (String?) -> Unit) = key(round, dark) {
     val answer by rememberUpdatedState(onToken)
     var asksTouch by remember { mutableStateOf(false) }
     var answered by remember { mutableStateOf(false) }

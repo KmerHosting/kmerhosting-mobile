@@ -13,6 +13,9 @@ object Config {
     const val TURNSTILE_SITE_KEY = "0x4AAAAAAFAUaDQvnWWmZ0E1"
     const val GOOGLE_WEB_CLIENT_ID = "97894376606-2ccjn5ucf8l92ba0b7kpl9n95rlh3fg8.apps.googleusercontent.com"
 
+    /** Google's own account window. Off until the application is registered with Google: the browser is used instead. */
+    const val GOOGLE_WINDOW = false
+
     /** Return address of a sign-in made in the browser (Google, GitHub), accepted by Supabase Auth. */
     const val OAUTH_REDIRECT = "kmerhosting://auth/callback"
 }
