@@ -27,6 +27,8 @@ class EmulatorTest {
         val t = terminal()
         t.feed("0123456789")
         assertEquals(9 to 0, t.cursor())
+        t.feed("\u001b[K")
+        assertEquals("0123456789", t.shown()[0])
         t.feed("\r\nx")
         assertEquals(listOf("0123456789", "x", "", ""), t.shown())
         t.feed("\u001b[?7l\u001b[1;9Habcdef")

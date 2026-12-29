@@ -158,7 +158,7 @@ class Emulator(
                 last == 'h' || last == 'l' -> for (i in 0 until params.size) mode(prefix, params.get(i), last == 'h')
                 last == 'J' -> eraseScreen(params.get(0))
                 last == 'K' -> when (params.get(0)) {
-                    0 -> screen.erase(screen.cursorY, screen.cursorX, cols)
+                    0 -> screen.erase(screen.cursorY, screen.rest, cols)
                     1 -> screen.erase(screen.cursorY, 0, screen.cursorX + 1)
                     2 -> screen.erase(screen.cursorY, 0, cols)
                 }
@@ -207,7 +207,7 @@ class Emulator(
         private fun eraseScreen(what: Int) {
             when (what) {
                 0 -> {
-                    screen.erase(screen.cursorY, screen.cursorX, cols)
+                    screen.erase(screen.cursorY, screen.rest, cols)
                     for (y in screen.cursorY + 1 until rows) screen.erase(y, 0, cols)
                 }
                 1 -> {

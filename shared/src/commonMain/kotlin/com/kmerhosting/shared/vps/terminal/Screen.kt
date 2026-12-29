@@ -20,6 +20,9 @@ internal class Screen(var cols: Int, var rows: Int, history: Int, private val mo
 
     /** The last column is written; the next character goes to the next line. */
     private var full = false
+
+    /** Where "until the end of the row" starts: a row that was just completed has nothing left to erase. */
+    val rest: Int get() = if (full) cols else cursorX
     var tabs = tabStops(cols)
         private set
     private var lastPrinted = ' '.code
@@ -56,11 +59,10 @@ internal class Screen(var cols: Int, var rows: Int, history: Int, private val mo
     fun prepareForNewSession() {
         if (alternate) showAlternate(false, saveCursor = true)
         softReset()
-        cursorY = maxOf(cursorY, (0 until rows).lastOrNull { grid.screen[it].used() > 0 } ?: 0)
-        if (cursorY > 0 || grid.screen[0].used() > 0) {
-            cursorX = 0
-            index()
-        }
+        cursorX = 0
+        val last = (0 until rows).lastOrNull { grid.screen[it].used() > 0 }
+        cursorY = last ?: 0
+        if (last != null) index()
     }
 
     fun print(code: Int) {
@@ -116,7 +118,6 @@ internal class Screen(var cols: Int, var rows: Int, history: Int, private val mo
         separate(line, to)
         line.erase(from, to, CellStyle.blank(style))
         if (from == 0) line.continues = false
-        full = false
     }
 
     fun shift(by: Int) {
