@@ -48,6 +48,7 @@ internal object PlainFormats : Formats {
     override fun millis(iso: String?): Long? = iso?.let { text -> runCatching { kotlin.time.Instant.parse(if ('T' in text) text else "${text}T00:00:00Z") }.getOrNull()?.toEpochMilliseconds() }
     override fun day(millis: Long) = kotlin.time.Instant.fromEpochMilliseconds(millis).toString().take(10)
     override fun fullDay(millis: Long) = day(millis)
+    override fun longDay(millis: Long) = day(millis)
     override fun time(millis: Long) = ""
     override fun isToday(millis: Long) = false
     override fun money(micros: Long, signed: Boolean) = "$${micros / 1_000_000}.${(micros / 10_000 % 100).toString().padStart(2, '0')}"
