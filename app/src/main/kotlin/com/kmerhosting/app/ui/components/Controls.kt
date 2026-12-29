@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,7 +48,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.kmerhosting.app.ui.i18n.t
 import com.kmerhosting.app.ui.icons.Carbon
@@ -135,7 +138,10 @@ fun Field(
     val border = when { error != null -> kh.err; focus -> kh.link; else -> kh.field }
     val shape = RoundedCornerShape(12.dp)
     val area = lines > 1
+    val reversed = LocalLayoutDirection.current == LayoutDirection.Rtl
     val style = textStyle(if (mono) 13 else 15, if (area) 22 else 21, color = kh.t1, mono = mono)
+        // A phone number is read from left to right in every language.
+        .let { if (entry == Entry.Phone) it.copy(textDirection = TextDirection.Ltr, textAlign = if (reversed) TextAlign.End else TextAlign.Start) else it }
     Column(modifier.fillMaxWidth()) {
         if (label != null) {
             Txt(label, size = 13, line = 18, color = kh.t2)

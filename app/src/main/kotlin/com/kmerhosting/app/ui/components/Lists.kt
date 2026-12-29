@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -67,7 +68,8 @@ fun Line(modifier: Modifier = Modifier) {
 
 /**
  * Row of a list: icon, name, detail, and something at the end. [inset] is the side padding: 16 in a panel,
- * 0 in a sheet. [wrap] lets long texts go to the next line.
+ * 0 in a sheet. [wrap] lets long texts go to the next line. [lines] allows a few lines to a row that has
+ * only one in English; with large text in the settings of the phone, nothing is ever cut.
  */
 @Composable
 fun Item(
@@ -79,6 +81,7 @@ fun Item(
     minHeight: Dp = 64.dp,
     inset: Dp = 16.dp,
     wrap: Boolean = false,
+    lines: Int = 1,
     titleWeight: Int = 600,
     titleColor: Color = kh.t1,
     detailMono: Boolean = false,
@@ -87,20 +90,21 @@ fun Item(
     onClick: (() -> Unit)? = null,
     end: (@Composable RowScope.() -> Unit)? = null,
 ) {
+    val most = if (wrap || LocalDensity.current.fontScale > 1.15f) Int.MAX_VALUE else lines
     Row(
         Modifier.fillMaxWidth()
             .then(if (onClick != null) Modifier.tap(enabled, role = role, onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else .45f)
             .heightIn(min = minHeight)
-            .padding(horizontal = inset, vertical = if (wrap) 12.dp else 0.dp),
+            .padding(horizontal = inset, vertical = if (most > 1) 12.dp else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = if (wrap) Alignment.Top else Alignment.CenterVertically,
     ) {
         if (leading != null) leading()
         else if (icon != null) Icon(icon, 22.dp, iconColor)
         Column(Modifier.weight(1f)) {
-            Txt(title, size = 15, line = 20, weight = titleWeight, color = titleColor, maxLines = if (wrap) Int.MAX_VALUE else 1)
-            if (!detail.isNullOrEmpty()) Txt(detail, size = 13, line = 18, color = kh.t2, maxLines = if (wrap) Int.MAX_VALUE else 1, mono = detailMono)
+            Txt(title, size = 15, line = 20, weight = titleWeight, color = titleColor, maxLines = most)
+            if (!detail.isNullOrEmpty()) Txt(detail, size = 13, line = 18, color = kh.t2, maxLines = most, mono = detailMono)
         }
         end?.invoke(this)
     }
