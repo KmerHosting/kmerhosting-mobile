@@ -11,6 +11,8 @@ adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
 adb shell settings put secure show_ime_with_hard_keyboard 0
+# "Pixel Launcher is not responding", on a slow machine, must not cover the app.
+adb shell settings put global hide_error_dialogs 1
 
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 where() { adb shell uiautomator dump /sdcard/w.xml > /dev/null 2>&1; adb shell cat /sdcard/w.xml; }
