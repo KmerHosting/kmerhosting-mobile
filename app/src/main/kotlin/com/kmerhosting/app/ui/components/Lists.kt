@@ -61,7 +61,7 @@ fun Line(modifier: Modifier = Modifier) {
     val color = kh.line
     Box(modifier.fillMaxWidth().layout { measurable, constraints ->
         val placeable = measurable.measure(constraints)
-        layout(placeable.width, 1.dp.roundToPx()) { placeable.place(0, 0) }
+        layout(placeable.width, 0) { placeable.place(0, 0, 1f) }
     }.height(1.dp).background(color))
 }
 
