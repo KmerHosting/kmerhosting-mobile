@@ -10,9 +10,6 @@ import android.text.format.DateFormat
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -21,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import com.kmerhosting.app.platform.AndroidPlatform
 import com.kmerhosting.app.platform.applyLanguage
@@ -64,11 +62,11 @@ class GalleryActivity : FragmentActivity() {
                     applyLanguage(scene.language)
                     I18n.formats = JvmFormats(Locale.forLanguageTag(scene.language), ZoneId.of("Africa/Douala"), now = { NOW }, pattern = DateFormat::getBestDateTimePattern)
                 }
-                val system = WindowInsets.systemBars.asPaddingValues()
+                // Same bars as the approved pictures, so that both can be compared.
                 CompositionLocalProvider(
                     LocalPlatform provides platform, LocalMotion provides false, LocalSettings provides Settings(NoStore), LocalNavigator provides remember { newNavigator() },
                     LocalKmer provides remember { Kmer(NoNetwork, NoStore, NoStore, NoStore, object : Clock { override fun now() = NOW }, JvmCrypto, "KmerHosting") },
-                    LocalBars provides WindowBars(system.calculateTopPadding(), system.calculateBottomPadding()),
+                    LocalBars provides WindowBars(44.dp, 22.dp, scene.keyboard.dp),
                     LocalDensity provides Density(LocalDensity.current.density, scene.fontScale),
                 ) { KhSurface(dark, remember { fonts() }) { scene.content() } }
             }
