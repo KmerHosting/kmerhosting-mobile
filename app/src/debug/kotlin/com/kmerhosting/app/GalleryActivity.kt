@@ -1,13 +1,17 @@
 package com.kmerhosting.app
 
+import Customer
+import FakeServers
 import NOW
 import NoNetwork
 import NoStore
+import PhoneMemory
 import allScenes
 import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateFormat
 import androidx.activity.SystemBarStyle
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.WindowInsets
@@ -27,6 +31,7 @@ import com.kmerhosting.app.platform.AndroidPlatform
 import com.kmerhosting.app.platform.applyLanguage
 import com.kmerhosting.app.platform.fonts
 import com.kmerhosting.app.ui.KhSurface
+import com.kmerhosting.app.ui.KmerApp
 import com.kmerhosting.app.ui.LocalKmer
 import com.kmerhosting.app.ui.LocalSettings
 import com.kmerhosting.app.ui.Settings
@@ -41,12 +46,14 @@ import com.kmerhosting.shared.JvmCrypto
 import com.kmerhosting.shared.JvmFormats
 import com.kmerhosting.shared.Kmer
 import com.kmerhosting.shared.auth.Clock
+import com.kmerhosting.shared.auth.Session
 import java.time.ZoneId
 import java.util.Locale
 
 /**
  * Debug only: shows one screen of the workbench on a real Android, with fixed data and no account.
  * `adb shell am start -n com.kmerhosting.app/.GalleryActivity --es scene 5.1 --ez dark true`
+ * With `--es customer Busy`, the whole app opens instead, signed in, with invented answers of the servers.
  */
 class GalleryActivity : FragmentActivity() {
     private var asked by mutableStateOf("4.1" to false)
@@ -56,6 +63,7 @@ class GalleryActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        intent.getStringExtra("customer")?.let { return signedIn(Customer.valueOf(it)) }
         val platform = AndroidPlatform(this, NoStore).apply { register() }
         read(intent)
         setContent {
@@ -78,6 +86,25 @@ class GalleryActivity : FragmentActivity() {
                     LocalDensity provides Density(LocalDensity.current.density, scene.fontScale),
                 ) { KhSurface(dark, remember { fonts() }) { scene.content() } }
             }
+        }
+    }
+
+    private fun signedIn(customer: Customer) {
+        val prefs = PhoneMemory("first-steps" to "done")
+        val platform = AndroidPlatform(this, prefs).apply { register() }
+        val kmer = Kmer(FakeServers(customer), PhoneMemory(), prefs, PhoneMemory(), object : Clock { override fun now() = NOW }, JvmCrypto, "KmerHosting")
+        kmer.sessions.save(Session("token", "refresh", 9_999_999_999, "user", "aicha@agence.example"))
+        val nav = newNavigator()
+        onBackPressedDispatcher.addCallback(this) { if (!nav.back()) finish() }
+        applyLanguage("en")
+        I18n.formats = JvmFormats(Locale.ENGLISH, ZoneId.of("Africa/Douala"), now = { NOW }, pattern = DateFormat::getBestDateTimePattern)
+        enableEdgeToEdge()
+        setContent {
+            val system = WindowInsets.systemBars.asPaddingValues()
+            CompositionLocalProvider(
+                LocalPlatform provides platform, LocalSettings provides remember { Settings(prefs) },
+                LocalBars provides WindowBars(system.calculateTopPadding(), system.calculateBottomPadding()),
+            ) { KmerApp(kmer, nav, false, remember { fonts() }) }
         }
     }
 

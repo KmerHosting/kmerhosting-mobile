@@ -1,5 +1,6 @@
 package com.kmerhosting.shared.net
 
+import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -18,6 +19,13 @@ val json = Json {
     explicitNulls = false
     coerceInputValues = true
     encodeDefaults = true
+}
+
+/** Reads an answer of the server. One that is not in the expected form is an error like the others: the screen says it, the app goes on. */
+fun <T> Json.read(form: DeserializationStrategy<T>, answer: JsonElement?): T = try {
+    decodeFromJsonElement(form, answer ?: JsonNull)
+} catch (_: IllegalArgumentException) {
+    throw ApiError("unreadable_answer", status = 200)
 }
 
 /** Builds a request body: `body("ticketId" to id, "attachments" to listOf(...))`. Null values are left out. */

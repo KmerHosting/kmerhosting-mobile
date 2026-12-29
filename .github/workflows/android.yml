@@ -29,6 +29,9 @@ jobs:
 
       - name: Tests
         run: ./gradlew :shared:jvmTest :app:testDebugUnitTest --stacktrace
+      # Opens the whole app with invented customers and goes from every screen to every other one.
+      - name: Walk through the screens
+        run: ./gradlew -p tools/workbench test --stacktrace
 
       # Trial versions share one key, so a new one installs over the previous one. It is made here and kept in the
       # cache of this repository, never in its history. The Play Store key is another one.

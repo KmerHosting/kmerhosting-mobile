@@ -27,7 +27,7 @@ touch_text() {
   adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
 }
 
-if [ "${1:-all}" != gallery ] && [ "${1:-all}" != store ]; then
+if [ "${1:-all}" != gallery ] && [ "${1:-all}" != store ] && [ "${1:-all}" != customer ]; then
   adb logcat -c
   adb shell am start -W -n $APP/.MainActivity | grep -E "TotalTime|Status"
   sleep 1; shot a01-start
@@ -48,7 +48,7 @@ if [ "${1:-all}" != gallery ] && [ "${1:-all}" != store ]; then
   adb logcat -d -v brief | grep -iE "chromium|KmerHosting" | grep -iE "error|fail|refused" | head -20
 fi
 
-if [ "${1:-all}" != app ] && [ "${1:-all}" != store ] && [ -n "${SCENES:-}" ]; then
+if [ "${1:-all}" != app ] && [ "${1:-all}" != store ] && [ "${1:-all}" != customer ] && [ -n "${SCENES:-}" ]; then
   adb shell am force-stop $APP
   for s in $SCENES; do
     n=${s%:*}; m=${s#*:}; [ "$m" = d ] && dark=true || dark=false
@@ -56,6 +56,30 @@ if [ "${1:-all}" != app ] && [ "${1:-all}" != store ] && [ -n "${SCENES:-}" ]; t
     sleep 1.2; shot "g$n-$m"
   done
   adb logcat -d -v brief AndroidRuntime:E "*:S" | head -60
+fi
+
+# The whole app, signed in with invented answers of the servers (see GalleryActivity), touched like a customer does.
+if [ "${1:-all}" = customer ]; then
+  adb shell settings put global window_animation_scale 1
+  adb shell settings put global transition_animation_scale 1
+  adb shell settings put global animator_duration_scale 1
+  adb logcat -c
+  adb shell am start -W -n $APP/.GalleryActivity --es customer Busy | grep Status
+  sleep 5; shot c01-home
+  touch_text "Account"; sleep 2; shot c02-account
+  touch_text "Billing"; sleep 3; shot c03-billing
+  adb shell input swipe 390 1300 390 200 200; sleep 1; adb shell input swipe 390 1300 390 200 200; sleep 2; shot c04-history
+  adb shell input swipe 390 300 390 1400 200; sleep 1; adb shell input swipe 390 300 390 1400 200; sleep 1
+  touch_text "Invoices and receipts"; sleep 2; shot c05-documents; adb shell input keyevent 4; sleep 2
+  touch_text "Upcoming renewals"; sleep 2; shot c06-renewals; adb shell input keyevent 4; sleep 2
+  adb shell input keyevent 4; sleep 2; shot c07-account
+  touch_text "Services"; sleep 2; shot c08-services
+  touch_text "vps-douala-01"; sleep 3; shot c09-vps
+  touch_text "Support"; sleep 2; shot c10-support
+  touch_text "Home"; sleep 2; shot c11-home
+  echo "---- crashes"
+  adb logcat -d -v brief AndroidRuntime:E "*:S" | head -60
+  adb shell pidof $APP > /dev/null && echo "STILL OPEN" || echo "CLOSED"
 fi
 
 # Pictures of the store page: real screens with invented customers, 1080 x 1920, full battery and network, no alert.

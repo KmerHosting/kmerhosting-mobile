@@ -4,6 +4,7 @@ import com.kmerhosting.shared.net.Backend
 import com.kmerhosting.shared.net.Repeat
 import com.kmerhosting.shared.net.body
 import com.kmerhosting.shared.net.json
+import com.kmerhosting.shared.net.read
 import com.kmerhosting.shared.net.list
 import com.kmerhosting.shared.net.str
 import kotlinx.serialization.builtins.ListSerializer
@@ -21,7 +22,7 @@ class AccountApi(private val backend: Backend) {
     }
 
     suspend fun summary(): Summary {
-        val summary = json.decodeFromJsonElement(Summary.serializer(), backend.call(INVENTORY, "?path=%2Faccount%2Fsummary", repeat = Repeat.Read))
+        val summary = json.read(Summary.serializer(), backend.call(INVENTORY, "?path=%2Faccount%2Fsummary", repeat = Repeat.Read))
         // The central inventory lists LXC servers; older rows of the same servers are dropped.
         val central = summary.services.any { it.id.startsWith("service:") && it.kind == Service.Kind.Lxc }
         if (!central) return summary
@@ -29,7 +30,7 @@ class AccountApi(private val backend: Backend) {
     }
 
     suspend fun liveServers(): List<LiveServer> =
-        json.decodeFromJsonElement(ListSerializer(LiveServer.serializer()), backend.call(INVENTORY, "?path=%2Faccount%2Flxc-usage", repeat = Repeat.Read)["servers"] ?: JsonArray(emptyList()))
+        json.read(ListSerializer(LiveServer.serializer()), backend.call(INVENTORY, "?path=%2Faccount%2Flxc-usage", repeat = Repeat.Read)["servers"] ?: JsonArray(emptyList()))
 
     /** Day the data of suspended hosting, KVM and email services is deleted, by service uuid. */
     suspend fun dataKeptUntil(): Map<String, String> =
@@ -39,7 +40,7 @@ class AccountApi(private val backend: Backend) {
             .mapNotNull { row -> row.str("id")?.let { id -> row.str("grace_ends_at")?.let { id to it } } }.toMap()
 
     suspend fun renewals(): List<Renewal> =
-        json.decodeFromJsonElement(ListSerializer(Renewal.serializer()), backend.call("dashboard-renewals", "/summary", repeat = Repeat.Read)["items"] ?: JsonArray(emptyList()))
+        json.read(ListSerializer(Renewal.serializer()), backend.call("dashboard-renewals", "/summary", repeat = Repeat.Read)["items"] ?: JsonArray(emptyList()))
 
     /** Turns automatic renewal on or off, for any service. Charges nothing by itself. */
     suspend fun setAutoRenew(serviceUuid: String, enabled: Boolean) {
@@ -47,9 +48,9 @@ class AccountApi(private val backend: Backend) {
     }
 
     suspend fun accounts(): List<TeamAccount> =
-        json.decodeFromJsonElement(ListSerializer(TeamAccount.serializer()), backend.call("dashboard-team", "/overview", repeat = Repeat.Read, personal = true)["accounts"] ?: JsonArray(emptyList()))
+        json.read(ListSerializer(TeamAccount.serializer()), backend.call("dashboard-team", "/overview", repeat = Repeat.Read, personal = true)["accounts"] ?: JsonArray(emptyList()))
 
     /** Only what changed, with the server's own field names. */
     suspend fun updateProfile(fields: Map<String, Any?>): Profile =
-        json.decodeFromJsonElement(Profile.serializer(), backend.call(CORE, "/account/profile/update", body(*fields.entries.map { it.key to it.value }.toTypedArray()), Repeat.Write, personal = true).getValue("profile"))
+        json.read(Profile.serializer(), backend.call(CORE, "/account/profile/update", body(*fields.entries.map { it.key to it.value }.toTypedArray()), Repeat.Write, personal = true)["profile"])
 }

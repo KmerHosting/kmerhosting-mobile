@@ -6,6 +6,7 @@ import com.kmerhosting.shared.net.Repeat
 import com.kmerhosting.shared.net.body
 import com.kmerhosting.shared.net.bool
 import com.kmerhosting.shared.net.json
+import com.kmerhosting.shared.net.read
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -14,6 +15,12 @@ import kotlinx.serialization.Serializable
 data class DeletionStatus(
     val exists: Boolean = true,
     val eligible: Boolean = false,
+    /** An account younger than this many days cannot be deleted yet. Zero: no such rule. */
+    val minimumAgeDays: Int = 0,
+    val accountAgeDays: Int = 0,
+    val createdAt: String? = null,
+    /** When the account is old enough. */
+    val eligibleAt: String? = null,
     val creditMicros: Long = 0,
     val blockers: List<Blocker> = emptyList(),
 ) {
@@ -24,6 +31,8 @@ data class DeletionStatus(
         val title: String get() = service.title
     }
 
+    val tooNew: Boolean get() = !eligible && accountAgeDays < minimumAgeDays
+
     /** The same server can be listed by two systems: one row for each real service. */
     val services: List<Blocker> get() = blockers.distinctBy { it.kind to it.title.lowercase() }
 }
@@ -31,7 +40,7 @@ data class DeletionStatus(
 class DeletionApi(private val backend: Backend) {
 
     suspend fun status(): DeletionStatus =
-        json.decodeFromJsonElement(DeletionStatus.serializer(), backend.call(CORE, "/account/deletion/status", repeat = Repeat.Read, personal = true))
+        json.read(DeletionStatus.serializer(), backend.call(CORE, "/account/deletion/status", repeat = Repeat.Read, personal = true))
 
     /**
      * Deletes the account of the signed-in person. True when the confirmation email left.

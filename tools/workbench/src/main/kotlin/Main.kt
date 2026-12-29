@@ -38,7 +38,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 // Close to what Android answers for the skeletons used by the app.
-private fun pattern(locale: Locale, skeleton: String): String {
+internal fun pattern(locale: Locale, skeleton: String): String {
     val english = locale.language == "en"
     return when (skeleton) {
         "MMMd" -> if (english) "MMM d" else if (locale.language in setOf("zh", "ja")) "M月d日" else "d MMM"

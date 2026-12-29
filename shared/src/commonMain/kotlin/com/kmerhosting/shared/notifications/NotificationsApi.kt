@@ -6,6 +6,7 @@ import com.kmerhosting.shared.net.Repeat
 import com.kmerhosting.shared.net.body
 import com.kmerhosting.shared.net.bool
 import com.kmerhosting.shared.net.json
+import com.kmerhosting.shared.net.read
 import com.kmerhosting.shared.net.obj
 import com.kmerhosting.shared.net.str
 import com.kmerhosting.shared.net.words
@@ -39,7 +40,7 @@ class NotificationsApi(private val backend: Backend) {
         page(call("list", "limit" to NEWS, "since" to since, repeat = Repeat.Read)) { details("created_at=gt.${escape(since)}&order=created_at.desc&limit=$NEWS") }
 
     private suspend fun page(answer: JsonObject, details: suspend () -> Map<String, Event>): EventPage {
-        val events = json.decodeFromJsonElement(ListSerializer(Event.serializer()), answer["events"] ?: JsonArray(emptyList()))
+        val events = json.read(ListSerializer(Event.serializer()), answer["events"] ?: JsonArray(emptyList()))
         val known = if (events.isEmpty()) emptyMap() else details()
         return EventPage(events.map { event -> known[event.id]?.let { event.copy(type = event.type ?: it.type, metadata = event.metadata ?: it.metadata) } ?: event }, answer.bool("hasMore"))
     }

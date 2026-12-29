@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import com.kmerhosting.app.ui.LocalKmer
 import com.kmerhosting.app.ui.LocalSettings
 import com.kmerhosting.app.ui.accountState
+import com.kmerhosting.app.ui.i18n.formats
 import com.kmerhosting.app.ui.nav.DomainRoute
 import com.kmerhosting.app.ui.nav.EmailRoute
 import com.kmerhosting.app.ui.nav.HostingRoute
@@ -45,7 +46,7 @@ internal fun DeletionPage() {
         try {
             val read = api.status()
             status = read
-            if (!read.eligible && read.services.isEmpty()) trouble = DeletionTrouble.Refused
+            if (!read.eligible && !read.tooNew && read.services.isEmpty()) trouble = DeletionTrouble.Refused
         } catch (_: ApiError) {
             trouble = DeletionTrouble.Unknown
         }
@@ -65,8 +66,8 @@ internal fun DeletionPage() {
             } catch (error: ApiError) {
                 word = null
                 trouble = if (error.offline) DeletionTrouble.NoAnswer else DeletionTrouble.Refused
-                // A service started since: the list says which one.
-                if (error.code == "active_services") {
+                // The page then says which service, or which day.
+                if (error.code == "active_services" || error.code == "account_too_new") {
                     trouble = null
                     round++
                 }
@@ -78,7 +79,7 @@ internal fun DeletionPage() {
 
     val known = state.data?.summary?.credit?.balanceMicros?.takeIf { state.open == null } ?: 0
     DeletionScreen(
-        DeletionView(status?.creditMicros ?: known, status?.services.orEmpty(), trouble, status?.eligible == true),
+        DeletionView(status?.creditMicros ?: known, status?.services.orEmpty(), status?.takeIf { it.tooNew }?.wait(), trouble, status?.eligible == true),
         onContinue = { trouble = null; word = "" },
         onService = { nav.openService(it, state.data.takeIf { state.open == null }) },
         onRetry = { trouble = null; round++ },
@@ -88,6 +89,9 @@ internal fun DeletionPage() {
         OfflineWindow(gate)
     }
 }
+
+@Composable
+private fun DeletionStatus.wait() = DeletionWait(minimumAgeDays, formats.millis(createdAt), formats.millis(eligibleAt))
 
 /** Opens the service that prevents the deletion; the list of services when the app does not know it. */
 private fun Navigator.openService(blocker: DeletionStatus.Blocker, data: AccountData?) {

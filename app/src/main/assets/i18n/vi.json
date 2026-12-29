@@ -764,5 +764,8 @@
  "{0}, today": "{0}, hôm nay",
  "{0}, today at {1}": "{0}, hôm nay lúc {1}",
  "{0}, {1}": "{0}, {1}",
- "{0}, {1} role": "{0}, vai trò {1}"
+ "{0}, {1} role": "{0}, vai trò {1}",
+ "Your account can be deleted from {0}": "Có thể xóa tài khoản của bạn từ {0}",
+ "An account can be deleted {0} days after it was created.": "Có thể xóa tài khoản sau {0} ngày kể từ khi tạo.",
+ "Yours was created on {0}.": "Tài khoản của bạn được tạo ngày {0}."
 }

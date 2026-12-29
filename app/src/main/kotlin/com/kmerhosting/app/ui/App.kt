@@ -93,7 +93,7 @@ fun KmerApp(kmer: Kmer, nav: Navigator, dark: Boolean, fonts: KhFonts) = KhSurfa
                     val side = if (nav.forward) 1 else -1
                     (fadeIn(tween(200)) + slideInHorizontally(tween(220)) { side * it / 12 }) togetherWith (fadeOut(tween(120)) + slideOutHorizontally(tween(220)) { -side * it / 24 })
                 },
-            ) { route -> saved.SaveableStateProvider(route.toString()) { Screen(route) } }
+            ) { route -> saved.SaveableStateProvider(nameOf(route)) { Screen(route) } }
         }
         CommonWindows()
         val bars = LocalBars.current
@@ -115,3 +115,18 @@ private fun Screen(route: Route) = when (route) {
     is AccountRoute -> AccountGraph(route)
     else -> error("Unknown screen: $route")
 }
+
+/** Names a screen among all the others, also during a transition, when two are there. The area counts: several have an "Overview". */
+private fun nameOf(route: Route): String = when (route) {
+    is HomeRoute -> "home"
+    is ServicesRoute -> "services"
+    is VpsRoute -> "vps"
+    is HostingRoute -> "hosting"
+    is DomainRoute -> "domain"
+    is EmailRoute -> "email"
+    is BillingRoute -> "billing"
+    is SupportRoute -> "support"
+    is NotificationsRoute -> "notifications"
+    is AccountRoute -> "account"
+    else -> error("Unknown screen: $route")
+} + "/$route"

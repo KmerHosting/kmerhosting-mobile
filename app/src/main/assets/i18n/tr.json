@@ -764,5 +764,8 @@
  "{0}, today": "{0}, bugün",
  "{0}, today at {1}": "{0}, bugün {1}",
  "{0}, {1}": "{0}, {1}",
- "{0}, {1} role": "{0}, {1} rolü"
+ "{0}, {1} role": "{0}, {1} rolü",
+ "Your account can be deleted from {0}": "Hesabınız şu tarihten itibaren silinebilir: {0}",
+ "An account can be deleted {0} days after it was created.": "Bir hesap, oluşturulmasından {0} gün sonra silinebilir.",
+ "Yours was created on {0}.": "Sizin hesabınızın oluşturulma tarihi: {0}."
 }

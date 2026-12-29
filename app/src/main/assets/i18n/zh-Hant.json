@@ -764,5 +764,8 @@
  "{0}, today": "{0}，今天",
  "{0}, today at {1}": "{0}，今天 {1}",
  "{0}, {1}": "{0}，{1}",
- "{0}, {1} role": "{0}，{1}角色"
+ "{0}, {1} role": "{0}，{1}角色",
+ "Your account can be deleted from {0}": "您的帳戶可從 {0} 起刪除",
+ "An account can be deleted {0} days after it was created.": "帳戶建立滿 {0} 天後可以刪除。",
+ "Yours was created on {0}.": "您的帳戶建立於 {0}。"
 }

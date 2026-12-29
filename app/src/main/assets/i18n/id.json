@@ -764,5 +764,8 @@
  "{0}, today": "{0}, hari ini",
  "{0}, today at {1}": "{0}, hari ini pukul {1}",
  "{0}, {1}": "{0}, {1}",
- "{0}, {1} role": "{0}, peran {1}"
+ "{0}, {1} role": "{0}, peran {1}",
+ "Your account can be deleted from {0}": "Akun Anda dapat dihapus mulai {0}",
+ "An account can be deleted {0} days after it was created.": "Akun dapat dihapus {0} hari setelah dibuat.",
+ "Yours was created on {0}.": "Akun Anda dibuat pada {0}."
 }

@@ -6,6 +6,7 @@ import com.kmerhosting.shared.net.Backend
 import com.kmerhosting.shared.net.Repeat
 import com.kmerhosting.shared.net.body
 import com.kmerhosting.shared.net.json
+import com.kmerhosting.shared.net.read
 import com.kmerhosting.shared.net.obj
 import com.kmerhosting.shared.net.str
 import kotlin.io.encoding.Base64
@@ -20,7 +21,7 @@ class ProfileApi(private val backend: Backend) {
     /** Profile of the signed-in person, even while somebody else's account is open. */
     suspend fun own(): Profile {
         val answer = backend.call("dashboard-service-inventory-v2", "?path=%2Faccount%2Fsummary", repeat = Repeat.Read, personal = true)
-        return json.decodeFromJsonElement(Profile.serializer(), answer.obj("profile") ?: JsonObject(emptyMap()))
+        return json.read(Profile.serializer(), answer.obj("profile") ?: JsonObject(emptyMap()))
     }
 
     /** Address of the new picture. */

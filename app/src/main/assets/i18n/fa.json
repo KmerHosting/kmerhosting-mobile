@@ -764,5 +764,8 @@
  "{0}, today": "{0}، امروز",
  "{0}, today at {1}": "{0}، امروز ساعت {1}",
  "{0}, {1}": "{0}، {1}",
- "{0}, {1} role": "{0}، نقش {1}"
+ "{0}, {1} role": "{0}، نقش {1}",
+ "Your account can be deleted from {0}": "حساب شما از {0} قابل حذف است",
+ "An account can be deleted {0} days after it was created.": "هر حساب {0} روز پس از ایجاد قابل حذف است.",
+ "Yours was created on {0}.": "حساب شما در {0} ایجاد شده است."
 }

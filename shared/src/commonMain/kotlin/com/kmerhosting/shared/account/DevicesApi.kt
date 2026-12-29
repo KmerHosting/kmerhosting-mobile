@@ -5,6 +5,7 @@ import com.kmerhosting.shared.net.Backend
 import com.kmerhosting.shared.net.Repeat
 import com.kmerhosting.shared.net.body
 import com.kmerhosting.shared.net.json
+import com.kmerhosting.shared.net.read
 import com.kmerhosting.shared.store.Cache
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -57,7 +58,7 @@ class DevicesApi(private val backend: Backend, private val cache: Cache) {
 
     suspend fun load(): List<Device> {
         val answer = backend.call(CORE, "/account/sessions", repeat = Repeat.Read, personal = true)
-        return keep(json.decodeFromJsonElement(LIST, answer["sessions"] ?: JsonArray(emptyList())))
+        return keep(json.read(LIST, answer["sessions"] ?: JsonArray(emptyList())))
     }
 
     /** A device that is already gone is a success. Gives the list without it. */

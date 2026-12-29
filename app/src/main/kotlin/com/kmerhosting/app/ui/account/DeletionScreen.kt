@@ -52,10 +52,14 @@ enum class DeletionTrouble {
     Refused,
 }
 
-/** [creditMicros] is what is lost. [services] must be ended first. */
+/** The account is younger than [days] days. Moments in milliseconds, null when the server did not say. */
+data class DeletionWait(val days: Int, val createdAt: Long?, val possibleAt: Long?)
+
+/** [creditMicros] is what is lost. [services] must be ended first. [wait]: too early. */
 data class DeletionView(
     val creditMicros: Long = 0,
     val services: List<DeletionStatus.Blocker> = emptyList(),
+    val wait: DeletionWait? = null,
     val trouble: DeletionTrouble? = null,
     val canContinue: Boolean = true,
 )
@@ -69,6 +73,7 @@ fun DeletionScreen(
     onSupport: () -> Unit = {},
     over: @Composable BoxScope.() -> Unit = {},
 ) = Page(top = { TopBar(t("Delete my account")) }, tab = Tab.Account, over = over) {
+    view.wait?.let { WaitNote(it) }
     if (view.services.isNotEmpty()) {
         val count = view.services.size
         Note(Mood.Warn, tn(count, "1 service is still active", "{0} services are still active"), t(if (count == 1) "End it before you delete your account." else "End them before you delete your account."))
@@ -90,7 +95,16 @@ fun DeletionScreen(
             null -> Unit
         }
     }
-    KhButton(t("Continue"), Modifier.fillMaxWidth(), Kind.DangerOutline, enabled = view.canContinue && view.services.isEmpty(), onClick = onContinue)
+    KhButton(t("Continue"), Modifier.fillMaxWidth(), Kind.DangerOutline, enabled = view.canContinue && view.services.isEmpty() && view.wait == null, onClick = onContinue)
+}
+
+@Composable
+private fun WaitNote(wait: DeletionWait) {
+    val rule = t("An account can be deleted {0} days after it was created.", wait.days)
+    val since = wait.createdAt?.let { t("Yours was created on {0}.", formats.fullDay(it)) }
+    // On the day itself, the hour says why the button still waits.
+    val from = wait.possibleAt?.let { if (formats.isToday(it)) t("{0}, {1}", formats.fullDay(it), formats.time(it)) else formats.fullDay(it) }
+    if (from == null) Note(Mood.Warn, rule, since) else Note(Mood.Warn, t("Your account can be deleted from {0}", from), listOfNotNull(rule, since).joinToString(" "))
 }
 
 @Composable

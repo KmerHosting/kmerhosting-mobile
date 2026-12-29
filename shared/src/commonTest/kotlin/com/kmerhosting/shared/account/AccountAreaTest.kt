@@ -13,6 +13,8 @@ import com.kmerhosting.shared.net.HttpRequest
 import com.kmerhosting.shared.net.HttpResponse
 import com.kmerhosting.shared.net.NoAnswer
 import com.kmerhosting.shared.net.Socket
+import com.kmerhosting.shared.net.json
+import com.kmerhosting.shared.net.read
 import com.kmerhosting.shared.store.Cache
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -123,6 +125,17 @@ class AccountAreaTest {
         val status = DeletionApi(backend(server)).status()
         assertEquals(listOf("1", "3"), status.services.map { it.id })
         assertEquals(listOf(Service.Kind.Lxc, Service.Kind.Email), status.services.map { it.kind })
+    }
+
+    @Test fun aNewAccountWaitsBeforeItsDeletion() {
+        fun status(answer: String) = json.read(DeletionStatus.serializer(), json.parseToJsonElement(answer))
+        val young = status("""{"exists":true,"eligible":false,"minimumAgeDays":60,"accountAgeDays":59,"createdAt":"2026-10-31T00:00:00Z","eligibleAt":"2026-12-30T00:00:00Z","blockers":[]}""")
+        assertTrue(young.tooNew)
+        assertEquals("2026-12-30T00:00:00Z", young.eligibleAt)
+        assertFalse(status("""{"eligible":true,"minimumAgeDays":60,"accountAgeDays":60}""").tooNew)
+        // Another reason, and a server without this rule.
+        assertFalse(status("""{"eligible":false,"minimumAgeDays":60,"accountAgeDays":400}""").tooNew)
+        assertFalse(status("""{"eligible":false,"minimumAgeDays":0,"accountAgeDays":0}""").tooNew)
     }
 
     @Test fun theDeletionIsNeverSentTwice() = runTest {

@@ -26,13 +26,17 @@ dependencies {
 
 sourceSets {
     main { kotlin.srcDirs("src/main/kotlin", "src/gallery/kotlin", "../../shared/src/commonMain/kotlin", "../../shared/src/jvmMain/kotlin", "../../app/src/main/kotlin/com/kmerhosting/app/ui") }
-    test { kotlin.srcDirs("../../shared/src/commonTest/kotlin") }
+    test { kotlin.srcDirs("src/test/kotlin", "../../shared/src/commonTest/kotlin") }
 }
 
 kotlin { compilerOptions { suppressWarnings = true; freeCompilerArgs.add("-Xexpect-actual-classes") } }
 application { mainClass = "MainKt" }
 tasks.named<JavaExec>("run") {
     workingDir = rootDir
+    systemProperty("java.awt.headless", "true")
+    maxHeapSize = "1500m"
+}
+tasks.test {
     systemProperty("java.awt.headless", "true")
     maxHeapSize = "1500m"
 }

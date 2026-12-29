@@ -764,5 +764,8 @@
  "{0}, today": "{0}, आज",
  "{0}, today at {1}": "{0}, आज {1} बजे",
  "{0}, {1}": "{0}, {1}",
- "{0}, {1} role": "{0}, {1} भूमिका"
+ "{0}, {1} role": "{0}, {1} भूमिका",
+ "Your account can be deleted from {0}": "आपका खाता {0} से हटाया जा सकता है",
+ "An account can be deleted {0} days after it was created.": "खाता बनने के {0} दिन बाद हटाया जा सकता है।",
+ "Yours was created on {0}.": "आपका खाता {0} को बनाया गया था।"
 }

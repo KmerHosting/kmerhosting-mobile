@@ -764,5 +764,8 @@
  "{0}, today": "{0}, hoje",
  "{0}, today at {1}": "{0}, hoje às {1}",
  "{0}, {1}": "{0}, {1}",
- "{0}, {1} role": "{0}, função {1}"
+ "{0}, {1} role": "{0}, função {1}",
+ "Your account can be deleted from {0}": "A sua conta pode ser eliminada a partir de {0}",
+ "An account can be deleted {0} days after it was created.": "Uma conta pode ser eliminada {0} dias após a sua criação.",
+ "Yours was created on {0}.": "A sua foi criada em {0}."
 }

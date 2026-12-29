@@ -764,5 +764,8 @@
  "{0}, today": "{0}, 오늘",
  "{0}, today at {1}": "{0}, 오늘 {1}",
  "{0}, {1}": "{0}, {1}",
- "{0}, {1} role": "{0}, {1} 역할"
+ "{0}, {1} role": "{0}, {1} 역할",
+ "Your account can be deleted from {0}": "{0}부터 계정을 삭제할 수 있습니다",
+ "An account can be deleted {0} days after it was created.": "계정은 생성 후 {0}일이 지나면 삭제할 수 있습니다.",
+ "Yours was created on {0}.": "고객님의 계정은 {0}에 생성되었습니다."
 }

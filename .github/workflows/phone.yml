@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "app, gallery, store or all"
+        description: "app, customer, gallery, store or all"
         default: app
       scenes:
         description: "Screens of the gallery, such as 5.1:l 5.1:d"

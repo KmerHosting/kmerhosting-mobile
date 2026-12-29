@@ -764,5 +764,8 @@
  "{0}, today": "{0}, vandaag",
  "{0}, today at {1}": "{0}, vandaag om {1}",
  "{0}, {1}": "{0}, {1}",
- "{0}, {1} role": "{0}, rol {1}"
+ "{0}, {1} role": "{0}, rol {1}",
+ "Your account can be deleted from {0}": "Uw account kan worden verwijderd vanaf {0}",
+ "An account can be deleted {0} days after it was created.": "Een account kan {0} dagen na het aanmaken worden verwijderd.",
+ "Yours was created on {0}.": "Het uwe is aangemaakt op {0}."
 }

@@ -40,6 +40,8 @@ private val standard = Alert.entries.filter { it.standard }.toSet()
 private val emails = NotificationPreferences(newsletter = true, marketingOffers = false)
 
 private val rules = DeletionView(18_400_000)
+// Created on December 20, 2026, deleted from February 18, 2027.
+private val wait = DeletionWait(60, 1_797_750_000_000, 1_802_934_000_000)
 private val blocked = listOf(
     DeletionStatus.Blocker("1", "LXC VPS · vps-douala-01", "lxc_vps"), DeletionStatus.Blocker("2", "agence-nguemo.com", "shared_hosting"),
     DeletionStatus.Blocker("3", "boutique-nguemo.cm", "domain"), DeletionStatus.Blocker("4", "agence-nguemo.com", "email_hosting"),
@@ -70,4 +72,6 @@ fun accountScenes() = listOf(
     Scene("12.22", keyboard = 229) { DeletionScreen(rules) { DeletionSheet("DEL", false, {}, {}, {}, focused = true) } },
     Scene("12.23") { DeletionScreen(rules) { DeletionSheet("DELETE", true, {}, {}, {}) } },
     Scene("12.24") { DeletedScreen(EMAIL) {} },
+    Scene("12.25") { DeletionScreen(rules.copy(wait = wait)) },
+    Scene("12.26", "fr") { DeletionScreen(DeletionView(services = blocked.take(1), wait = wait)) },
 )

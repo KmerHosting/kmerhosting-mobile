@@ -8,6 +8,7 @@ import com.kmerhosting.shared.net.NoAnswer
 import com.kmerhosting.shared.net.Repeat
 import com.kmerhosting.shared.net.body
 import com.kmerhosting.shared.net.json
+import com.kmerhosting.shared.net.read
 import com.kmerhosting.shared.net.str
 import kotlin.io.encoding.Base64
 import kotlinx.serialization.builtins.ListSerializer
@@ -18,7 +19,7 @@ import kotlinx.serialization.json.JsonObject
 class SupportApi(private val backend: Backend, private val http: HttpEngine) {
 
     suspend fun list(): List<Ticket> =
-        json.decodeFromJsonElement(ListSerializer(Ticket.serializer()), call("list", repeat = Repeat.Read)["tickets"] ?: JsonArray(emptyList()))
+        json.read(ListSerializer(Ticket.serializer()), call("list", repeat = Repeat.Read)["tickets"] ?: JsonArray(emptyList()))
 
     suspend fun view(id: String): TicketThread = thread(call("view", "ticketId" to id, repeat = Repeat.Read))
 
@@ -59,7 +60,7 @@ class SupportApi(private val backend: Backend, private val http: HttpEngine) {
     private suspend fun call(path: String, vararg fields: Pair<String, Any?>, repeat: Repeat = Repeat.Never, timeoutMillis: Long = 30_000): JsonObject =
         backend.call("dashboard-auth-v2", "/account/support/$path", body(*fields), repeat, timeoutMillis = timeoutMillis)
 
-    private fun thread(answer: JsonObject): TicketThread = json.decodeFromJsonElement(TicketThread.serializer(), answer)
+    private fun thread(answer: JsonObject): TicketThread = json.read(TicketThread.serializer(), answer)
 
     private fun file(upload: Upload) = mapOf("name" to upload.name, "contentType" to upload.type, "base64" to Base64.Default.encode(upload.bytes))
 
