@@ -72,7 +72,8 @@ fun largeText(): Boolean = LocalDensity.current.fontScale >= 1.2f
 
 /**
  * Row of a list: icon, name, detail, and something at the end. [inset] is the side padding: 16 in a panel,
- * 0 in a sheet. [wrap] lets long texts go to the next line; they always do with large characters.
+ * 0 in a sheet. [wrap] lets long texts go to the next line; they always do with large characters. [lines] allows
+ * a few lines to a row that has only one in English.
  */
 @Composable
 fun Item(
@@ -84,6 +85,7 @@ fun Item(
     minHeight: Dp = 64.dp,
     inset: Dp = 16.dp,
     wrap: Boolean = false,
+    lines: Int = 1,
     titleWeight: Int = 600,
     titleColor: Color = kh.t1,
     detailMono: Boolean = false,
@@ -93,21 +95,21 @@ fun Item(
     end: (@Composable RowScope.() -> Unit)? = null,
 ) {
     val large = largeText()
-    val lines = if (wrap || large) Int.MAX_VALUE else 1
+    val most = if (wrap || large) Int.MAX_VALUE else lines
     Row(
         Modifier.fillMaxWidth()
             .then(if (onClick != null) Modifier.tap(enabled, role = role, onClick = onClick) else Modifier)
             .alpha(if (enabled) 1f else .45f)
             .heightIn(min = minHeight)
-            .padding(horizontal = inset, vertical = if (wrap) 12.dp else if (large) 14.dp else 0.dp),
+            .padding(horizontal = inset, vertical = if (wrap) 12.dp else if (large) 14.dp else if (lines > 1) 12.dp else 0.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = if (wrap) Alignment.Top else Alignment.CenterVertically,
     ) {
         if (leading != null) leading()
         else if (icon != null) Icon(icon, 22.dp, iconColor)
         Column(Modifier.weight(1f)) {
-            Txt(title, size = 15, line = 20, weight = titleWeight, color = titleColor, maxLines = lines)
-            if (!detail.isNullOrEmpty()) Txt(detail, size = 13, line = 18, color = kh.t2, maxLines = lines, mono = detailMono)
+            Txt(title, size = 15, line = 20, weight = titleWeight, color = titleColor, maxLines = most)
+            if (!detail.isNullOrEmpty()) Txt(detail, size = 13, line = 18, color = kh.t2, maxLines = most, mono = detailMono)
         }
         end?.invoke(this)
     }
