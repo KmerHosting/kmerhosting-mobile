@@ -23,11 +23,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -48,6 +50,8 @@ import com.kmerhosting.app.ui.nav.Tab
 import com.kmerhosting.app.ui.platform.LocalBars
 import com.kmerhosting.app.ui.theme.Txt
 import com.kmerhosting.app.ui.theme.kh
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 /**
  * Frame of every screen: title bar, scrolling body, tab bar, and what goes above everything ([over]: modals, sheets).
@@ -107,7 +111,16 @@ fun Refreshable(refreshing: Boolean, onRefresh: (() -> Unit)?, modifier: Modifie
     val limit = with(LocalDensity.current) { 72.dp.toPx() }
     var pull by remember { mutableStateOf(0f) }
     val refresh by rememberUpdatedState(onRefresh)
-    val shown by animateFloatAsState(if (refreshing && pull == 0f) limit * .7f else pull)
+    // Only for a refresh asked by hand: a silent one shows nothing.
+    var asked by remember { mutableStateOf(false) }
+    val running by rememberUpdatedState(refreshing)
+    LaunchedEffect(asked) {
+        if (!asked) return@LaunchedEffect
+        delay(600)
+        snapshotFlow { running }.first { !it }
+        asked = false
+    }
+    val shown by animateFloatAsState(if (asked && pull == 0f) limit * .8f else pull)
     val connection = remember(limit) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
@@ -124,7 +137,10 @@ fun Refreshable(refreshing: Boolean, onRefresh: (() -> Unit)?, modifier: Modifie
             }
 
             override suspend fun onPreFling(available: Velocity): Velocity {
-                if (pull >= limit) refresh?.invoke()
+                if (pull >= limit) {
+                    asked = true
+                    refresh?.invoke()
+                }
                 val had = pull > 0f
                 pull = 0f
                 return if (had) available else Velocity.Zero
@@ -133,8 +149,7 @@ fun Refreshable(refreshing: Boolean, onRefresh: (() -> Unit)?, modifier: Modifie
     }
     Box(modifier.fillMaxWidth().then(if (onRefresh != null) Modifier.nestedScroll(connection) else Modifier)) {
         content()
-        // Only for a refresh asked by hand: a silent one shows nothing.
-        if (pull > 0f) Box(Modifier.align(Alignment.TopCenter).offset { IntOffset(0, (shown - 40.dp.toPx()).toInt()) }.size(36.dp).background(kh.l1, CircleShape), Alignment.Center) { Spinner(18.dp) }
+        if (shown > 1f) Box(Modifier.align(Alignment.TopCenter).offset { IntOffset(0, (shown - 40.dp.toPx()).toInt()) }.size(36.dp).background(kh.l1, CircleShape), Alignment.Center) { Spinner(18.dp) }
     }
 }
 
@@ -160,7 +175,7 @@ fun TabTitle(title: String, actions: @Composable RowScope.() -> Unit = {}) = Row
 fun TabBar(selected: Tab) {
     val nav = LocalNavigator.current
     Column {
-        Row(Modifier.fillMaxWidth().height(64.dp)) {
+        Row(Modifier.fillMaxWidth().height(if (largeText()) 72.dp else 64.dp)) {
             listOf(
                 Triple(Tab.Home, Carbon.Home, "Home"), Triple(Tab.Services, Carbon.Application, "Services"),
                 Triple(Tab.Support, Carbon.Chat, "Support"), Triple(Tab.Account, Carbon.User, "Account"),

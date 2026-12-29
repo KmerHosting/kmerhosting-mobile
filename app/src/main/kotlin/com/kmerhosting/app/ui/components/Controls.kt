@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -223,11 +224,16 @@ fun Picker(value: String, modifier: Modifier = Modifier, label: String? = null, 
 }
 
 @Composable
-fun SearchField(value: String, placeholder: String, modifier: Modifier = Modifier, focused: Boolean = false, background: Color = kh.bg, onChange: (String) -> Unit) = Field(
-    value, onChange, modifier, placeholder = placeholder, entry = Entry.Search, action = ImeAction.Search, focused = focused, background = background,
-    prefix = { Icon(Carbon.Search, 20.dp, kh.t2) },
-    suffix = if (value.isEmpty()) null else ({ Box(Modifier.size(20.dp).tap(shape = CircleShape) { onChange("") }) { Icon(Carbon.Close, 20.dp, kh.t2, label = t("Clear search")) } }),
-)
+fun SearchField(value: String, placeholder: String, modifier: Modifier = Modifier, focused: Boolean = false, background: Color = kh.bg, onChange: (String) -> Unit) {
+    val focus = LocalFocusManager.current
+    Field(
+        value, onChange, modifier, placeholder = placeholder, entry = Entry.Search, focused = focused, background = background,
+        // The results are already there: the key only closes the keyboard.
+        action = ImeAction.Search, onAction = { focus.clearFocus() },
+        prefix = { Icon(Carbon.Search, 20.dp, kh.t2) },
+        suffix = if (value.isEmpty()) null else ({ Box(Modifier.size(20.dp).tap(shape = CircleShape) { onChange("") }) { Icon(Carbon.Close, 20.dp, kh.t2, label = t("Clear search")) } }),
+    )
+}
 
 /** On or off, at once. */
 @Composable
