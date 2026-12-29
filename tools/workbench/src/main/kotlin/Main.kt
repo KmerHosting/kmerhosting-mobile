@@ -66,6 +66,8 @@ private fun pattern(locale: Locale, skeleton: String): String {
     val english = locale.language == "en"
     return when (skeleton) {
         "MMMd" -> if (english) "MMM d" else if (locale.language in setOf("zh", "ja")) "M月d日" else "d MMM"
+        "MMMMd" -> if (english) "MMMM d" else if (locale.language in setOf("zh", "ja")) "M月d日" else "d MMMM"
+        "yMMMMd" -> if (english) "MMMM d, y" else DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.LONG, null, IsoChronology.INSTANCE, locale)
         "yMMMd" -> if (english) "MMM d, y" else DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.MEDIUM, null, IsoChronology.INSTANCE, locale)
         "hm" -> if (english) "h:mm a" else "HH:mm"
         "Hm" -> "HH:mm"

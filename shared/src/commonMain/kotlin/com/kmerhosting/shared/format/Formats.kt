@@ -11,6 +11,9 @@ interface Formats {
     /** "Jan 4, 2027". */
     fun fullDay(millis: Long): String
 
+    /** "January 4", or "January 4, 2025" in another year: heading of a day. */
+    fun longDay(millis: Long): String
+
     /** "9:58 AM" or "09:58", as the phone is set. */
     fun time(millis: Long): String
 
