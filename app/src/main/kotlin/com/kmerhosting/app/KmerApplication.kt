@@ -4,6 +4,7 @@ import android.app.Application
 import com.kmerhosting.app.platform.Alerts
 import com.kmerhosting.app.platform.AndroidCache
 import com.kmerhosting.app.platform.AndroidPrefs
+import com.kmerhosting.app.platform.Crashes
 import com.kmerhosting.app.platform.KeystoreSecrets
 import com.kmerhosting.app.platform.userAgent
 import com.kmerhosting.shared.Kmer
@@ -26,8 +27,10 @@ class KmerApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        val crashes = Crashes(this).apply { watch() }
         // The portal session must be there to be closed, even when no server was opened.
         kmer.vps
+        background.launch { crashes.send(kmer) }
         background.launch { Alerts.follow(this@KmerApplication, kmer) }
     }
 }
