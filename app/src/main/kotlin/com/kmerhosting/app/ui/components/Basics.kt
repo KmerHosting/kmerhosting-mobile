@@ -15,6 +15,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,6 +27,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -45,6 +47,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -89,7 +92,8 @@ fun IconButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, 
     Box(modifier.size(40.dp), Alignment.Center) {
         Box(Modifier.size(40.dp).tap(enabled, CircleShape, onClick = onClick), Alignment.Center) { Icon(icon, size, color, flip = flip, label = label) }
         if (badge) {
-            Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(13.dp).background(kh.bg, CircleShape), Alignment.Center) {
+            // On the right of the bell in every language, like on the approved screens.
+            Box(Modifier.align(AbsoluteAlignment.TopRight).absolutePadding(top = 8.dp, right = 8.dp).size(13.dp).background(kh.bg, CircleShape), Alignment.Center) {
                 Box(Modifier.size(9.dp).background(kh.err, CircleShape))
             }
         }
@@ -126,7 +130,11 @@ fun Avatar(initials: String, size: Dp = 36.dp, photo: String? = null, textSize: 
     val picture = LocalPlatform.current.remoteImage(photo)
     Box(modifier.size(size).clip(CircleShape).background(kh.tint), Alignment.Center) {
         if (picture != null) Image(picture, null, Modifier.size(size), contentScale = ContentScale.Crop)
-        else Txt(initials, size = textSize, line = textSize.toFloat() * 1.4f, weight = 600, color = kh.onTint, maxLines = 1)
+        else {
+            // The circle keeps its size, so its letters do too, whatever the size of the characters.
+            val fixed = textSize.toFloat() / LocalDensity.current.fontScale
+            Txt(initials, size = fixed, line = fixed * 1.4f, weight = 600, color = kh.onTint, maxLines = 1)
+        }
     }
 }
 
