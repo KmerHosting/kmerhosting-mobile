@@ -4,6 +4,8 @@ import com.kmerhosting.shared.net.Backend
 import com.kmerhosting.shared.net.Repeat
 import com.kmerhosting.shared.net.body
 import com.kmerhosting.shared.net.json
+import com.kmerhosting.shared.net.list
+import com.kmerhosting.shared.net.str
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.JsonArray
 
@@ -28,6 +30,13 @@ class AccountApi(private val backend: Backend) {
 
     suspend fun liveServers(): List<LiveServer> =
         json.decodeFromJsonElement(ListSerializer(LiveServer.serializer()), backend.call(INVENTORY, "?path=%2Faccount%2Flxc-usage", repeat = Repeat.Read)["servers"] ?: JsonArray(emptyList()))
+
+    /** Day the data of suspended hosting, KVM and email services is deleted, by service uuid. */
+    suspend fun dataKeptUntil(): Map<String, String> =
+        backend.call(INVENTORY, "?path=%2Fhosting%2Fsummary", repeat = Repeat.Read).list("services")
+            // The same field of an LXC server is the day it is suspended.
+            .filter { it.str("service_type") != "lxc_vps" }
+            .mapNotNull { row -> row.str("id")?.let { id -> row.str("grace_ends_at")?.let { id to it } } }.toMap()
 
     suspend fun renewals(): List<Renewal> =
         json.decodeFromJsonElement(ListSerializer(Renewal.serializer()), backend.call("dashboard-renewals", "/summary", repeat = Repeat.Read)["items"] ?: JsonArray(emptyList()))

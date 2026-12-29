@@ -18,8 +18,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
-import kotlinx.serialization.Serializable
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
+import kotlinx.serialization.Serializable
 
 /** Private files of the app, erased at sign-out. */
 interface Cache {
@@ -37,6 +38,7 @@ data class AccountData(
     val savedAt: Long = 0,
 ) {
     fun liveOf(service: Service): LiveServer? = live.firstOrNull { it.serviceId == service.id }
+    fun renewalOf(service: Service): Renewal? = renewals.firstOrNull { it.serviceId == service.uuid }
     fun service(id: String): Service? = summary.services.firstOrNull { it.id == id || it.uuid == id }
 }
 
@@ -61,6 +63,11 @@ class AppStore(private val api: AccountApi, private val backend: Backend, privat
     val state: StateFlow<AccountState> = _state.asStateFlow()
     private val refreshing = Mutex()
 
+    /** Changes with the account: an answer that arrives after a change is thrown away. */
+    private var turn = 0
+    private var again = false
+    private var finished = 0
+
     private fun cacheName(account: TeamAccount?) = "account-${account?.id ?: "own"}"
 
     /** Shows at once what this phone already knows. */
@@ -70,40 +77,64 @@ class AppStore(private val api: AccountApi, private val backend: Backend, privat
         _state.update { it.copy(data = data) }
     }
 
-    /** Reads everything again. Two refreshes at the same time make one. */
+    /**
+     * Reads everything again. Two refreshes at the same time make one, unless another account was opened meanwhile
+     * or the first one was given up with its screen.
+     */
     suspend fun refresh() {
-        if (!refreshing.tryLock()) return
-        try {
-            _state.update { it.copy(loading = true) }
-            val account = _state.value.open
-            val data = coroutineScope {
-                val summary = async { api.summary() }
-                // The home stays useful without these two.
-                val live = async { runCatching { api.liveServers() }.getOrNull() }
-                val renewals = async { runCatching { api.renewals() }.getOrNull() }
-                val before = _state.value.data
-                AccountData(summary.await(), live.await() ?: before?.live.orEmpty(), renewals.await() ?: before?.renewals.orEmpty(), clock.now())
+        val seen = finished
+        refreshing.withLock {
+            if (finished != seen && !again) return
+            try {
+                do {
+                    again = false
+                    _state.update { it.copy(loading = true) }
+                    val started = turn
+                    try {
+                        val data = read()
+                        if (turn == started) accept(data)
+                    } catch (error: ApiError) {
+                        if (turn == started) refuse(error)
+                    } catch (_: SerializationException) {
+                        if (turn == started) refuse(ApiError("unreadable_answer", status = 200))
+                    }
+                } while (again)
+                finished++
+            } finally {
+                _state.update { it.copy(loading = false) }
             }
-            if (_state.value.open?.id != account?.id) return
-            cache.write(cacheName(account), json.encodeToString(AccountData.serializer(), data))
-            val permissions = data.summary.member?.permissions
-            _state.update { state ->
-                state.copy(data = data, error = null, open = if (permissions != null) state.open?.copy(permissions = permissions, role = data.summary.member.role) else state.open)
-            }
-        } catch (error: ApiError) {
-            if (error.code == "member_access_ended") {
-                val name = _state.value.open?.let { it.name.ifBlank { it.email } }
-                openAccount(null)
-                _state.update { it.copy(lostAccess = name) }
-            } else {
-                _state.update { it.copy(error = error) }
-            }
-        } catch (_: SerializationException) {
-            _state.update { it.copy(error = ApiError("unreadable_answer", status = 200)) }
-        } finally {
-            _state.update { it.copy(loading = false) }
-            refreshing.unlock()
         }
+    }
+
+    private suspend fun read(): AccountData = coroutineScope {
+        val before = _state.value.data
+        val summary = async { api.summary() }
+        // The home stays useful without these two.
+        val live = async { runCatching { api.liveServers() }.getOrNull() }
+        val renewals = async { runCatching { api.renewals() }.getOrNull() }
+        AccountData(withDates(summary.await()), live.await() ?: before?.live.orEmpty(), renewals.await() ?: before?.renewals.orEmpty(), clock.now())
+    }
+
+    /** "Its data is kept until Jan 16": one more call, only when a service needs it. */
+    private suspend fun withDates(summary: Summary): Summary {
+        val kinds = setOf(Service.Kind.Kvm, Service.Kind.Hosting, Service.Kind.Reseller, Service.Kind.Email)
+        fun Service.needsDate() = status == "suspended" && kind in kinds && dataKeptUntil == null
+        if (summary.services.none { it.needsDate() }) return summary
+        val dates = runCatching { api.dataKeptUntil() }.getOrNull() ?: return summary
+        return summary.copy(services = summary.services.map { if (it.needsDate()) it.copy(dataKeptUntil = dates[it.uuid]) else it })
+    }
+
+    private fun accept(data: AccountData) {
+        cache.write(cacheName(_state.value.open), json.encodeToString(AccountData.serializer(), data))
+        val member = data.summary.member
+        _state.update { it.copy(data = data, error = null, open = if (member != null) it.open?.copy(permissions = member.permissions, role = member.role) else it.open) }
+    }
+
+    private fun refuse(error: ApiError) {
+        if (error.code != "member_access_ended") return _state.update { it.copy(error = error) }
+        val name = _state.value.open?.let { it.name.ifBlank { it.email } }
+        openAccount(null)
+        _state.update { it.copy(lostAccess = name) }
     }
 
     suspend fun loadAccounts() {
@@ -113,6 +144,8 @@ class AppStore(private val api: AccountApi, private val backend: Backend, privat
 
     /** Opens somebody else's account, or one's own with null. Call [refresh] next. */
     fun openAccount(account: TeamAccount?) {
+        turn++
+        again = true
         backend.memberAccount = account?.id
         _state.update { AccountState(accounts = it.accounts, open = account) }
         restore()
@@ -125,6 +158,8 @@ class AppStore(private val api: AccountApi, private val backend: Backend, privat
 
     /** Sign-out: nothing of the customer stays on the phone. */
     fun clear() {
+        turn++
+        again = false
         backend.memberAccount = null
         cache.clear()
         _state.value = AccountState()

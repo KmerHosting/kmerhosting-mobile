@@ -7,4 +7,5 @@ val registry: List<() -> List<Scene>> = listOf(
     ::openingScenes, ::authScenes, ::kitScenes,
     ::authScenes, ::kitScenes,
     ::authMoreScenes,
+    ::homeScenes, ::servicesScenes,
 )

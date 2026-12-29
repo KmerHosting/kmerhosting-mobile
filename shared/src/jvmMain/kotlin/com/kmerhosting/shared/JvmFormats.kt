@@ -20,6 +20,10 @@ class JvmFormats(
     private val now: () -> Long = System::currentTimeMillis,
     private val pattern: (Locale, String) -> String,
 ) : Formats {
+    // Same digits as the dates and the addresses, in every language. From right to left, amounts are written "$18.40".
+    private val numbers: Locale = if (locale.language in setOf("ar", "fa", "ur")) Locale.ENGLISH
+    else Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build()
+
     private fun local(millis: Long) = Instant.ofEpochMilli(millis).atZone(zone)
     private fun show(millis: Long, skeleton: String) = DateTimeFormatter.ofPattern(pattern(locale, skeleton), locale).format(local(millis))
 
@@ -39,7 +43,7 @@ class JvmFormats(
     override fun isToday(millis: Long) = local(millis).toLocalDate() == local(now()).toLocalDate()
 
     override fun money(micros: Long, signed: Boolean): String {
-        val format = NumberFormat.getCurrencyInstance(locale) as DecimalFormat
+        val format = NumberFormat.getCurrencyInstance(numbers) as DecimalFormat
         format.currency = Currency.getInstance("USD")
         val symbols = format.decimalFormatSymbols
         symbols.currencySymbol = "$"
@@ -66,5 +70,5 @@ class JvmFormats(
     }
 
     override fun number(value: Double, decimals: Int): String =
-        NumberFormat.getNumberInstance(locale).apply { maximumFractionDigits = decimals; minimumFractionDigits = 0 }.format(value)
+        NumberFormat.getNumberInstance(numbers).apply { maximumFractionDigits = decimals; minimumFractionDigits = 0 }.format(value)
 }
