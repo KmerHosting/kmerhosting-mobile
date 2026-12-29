@@ -35,12 +35,15 @@ class VpsServers(private val kmer: Kmer, dispatcher: CoroutineDispatcher = Dispa
             Service.Kind.Lxc -> service.instanceId?.takeIf(LxcApi::known)?.let { LxcApi(session, kmer.account, service.uuid, it) }
             else -> null
         } ?: return null
-        return VpsStore(service.id, api, kmer.cache, kmer.clock, works) { shareStatus(service.id, it) }.also { store -> stores.update { it + (key to store) } }
+        return VpsStore(service.id, api, kmer.cache, kmer.clock, works) { share(service.id, it) }.also { store -> stores.update { it + (key to store) } }
     }
 
-    /** The home and the services list show the state that was just read, without waiting for their own refresh. */
-    private fun shareStatus(serviceId: String, detail: VpsDetail) = kmer.store.change { data ->
-        data.copy(live = data.live.map { if (it.serviceId == serviceId && detail.status.isNotEmpty()) it.copy(status = detail.status) else it })
+    /** The home and the services list show what was just read, without waiting for their own refresh. */
+    private fun share(serviceId: String, detail: VpsDetail) = kmer.store.change { data ->
+        data.copy(
+            live = data.live.map { if (it.serviceId == serviceId && detail.status.isNotEmpty()) it.copy(status = detail.status) else it },
+            summary = data.summary.copy(services = data.summary.services.map { if (it.id == serviceId) it.copy(autoRenew = detail.autoRenew) else it }),
+        )
     }
 
     private suspend fun signedOut() {

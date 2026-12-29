@@ -4,6 +4,7 @@ import com.kmerhosting.shared.auth.Clock
 import com.kmerhosting.shared.net.ApiError
 import com.kmerhosting.shared.net.json
 import com.kmerhosting.shared.store.Cache
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -173,6 +174,10 @@ class VpsStore(
                 refresh()
                 _state.update { it.copy(work = null) }
                 done(outcome)
+            } catch (stopped: CancellationException) {
+                // Signed out meanwhile: whoever waits for the end is told.
+                done(VpsOutcome.Unconfirmed)
+                throw stopped
             } finally {
                 _state.update { if (it.work === work) it.copy(work = null) else it }
             }
