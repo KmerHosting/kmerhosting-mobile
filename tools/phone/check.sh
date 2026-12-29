@@ -17,7 +17,7 @@ where() { adb shell uiautomator dump /sdcard/w.xml > /dev/null 2>&1; adb shell c
 # Touches the element whose text or description is exactly $1.
 touch_text() {
   local b
-  b=$(where | tr '>' '>\n' | grep -E "(text|content-desc)=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
+  b=$(where | sed 's/>/>\n/g' | grep -E "(text|content-desc)=\"$1\"" | head -1 | sed -E 's/.*bounds="\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\]".*/\1 \2 \3 \4/')
   [ -z "$b" ] && { echo "NOT FOUND: $1"; return 1; }
   set -- $b
   adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2))
@@ -28,7 +28,7 @@ if [ "${1:-all}" != gallery ]; then
   adb shell am start -W -n $APP/.MainActivity | grep -E "TotalTime|Status"
   sleep 1; shot a01-start
   sleep 6; shot a02-sign-in
-  where | tr '>' '>\n' | grep -oE '(text|content-desc)="[^"]+"' | sort -u | head -40
+  where | sed 's/>/>\n/g' | grep -oE '(text|content-desc)="[^"]+"' | sort -u | head -40
   touch_text "Language" ; sleep 2; shot a03-languages
   touch_text "Français" ; sleep 2; shot a04-french
   touch_text "Langue" ; sleep 1; touch_text "English"; sleep 2
