@@ -53,7 +53,8 @@ private const val PATIENCE_MILLIS = 45_000L
  * when the check failed or expired.
  */
 @Composable
-fun CaptchaView(round: Int, modifier: Modifier, dark: Boolean, language: String, onToken: (String?) -> Unit) = key(round, dark) {
+fun CaptchaView(round: Int, modifier: Modifier, dark: Boolean, language: String, onTouch: (Boolean) -> Unit, onToken: (String?) -> Unit) = key(round, dark) {
+    val touch by rememberUpdatedState(onTouch)
     val answer by rememberUpdatedState(onToken)
     var asksTouch by remember { mutableStateOf(false) }
     var answered by remember { mutableStateOf(false) }
@@ -69,7 +70,10 @@ fun CaptchaView(round: Int, modifier: Modifier, dark: Boolean, language: String,
             factory = { context ->
                 captchaWebView(
                     context, captchaPage(dark, language, compact),
-                    onTouch = { asksTouch = it },
+                    onTouch = {
+                        asksTouch = it
+                        touch(it)
+                    },
                     onToken = {
                         answered = true
                         answer(it)
@@ -78,7 +82,10 @@ fun CaptchaView(round: Int, modifier: Modifier, dark: Boolean, language: String,
             },
             // Almost transparent and not fully: Android does not run the animations of a page it does not draw.
             modifier = (if (asksTouch) Modifier else Modifier.behind().alpha(.01f)).size(if (compact) DpSize(150.dp, 140.dp) else DpSize(300.dp, 65.dp)),
-            onRelease = { it.destroy() },
+            onRelease = {
+                touch(false)
+                it.destroy()
+            },
         )
         if (!asksTouch) {
             val shape = RoundedCornerShape(12.dp)
@@ -166,10 +173,9 @@ private fun captchaPage(dark: Boolean, language: String, compact: Boolean): Stri
             language: '$speech',
             size: '${if (compact) "compact" else "normal"}',
             'refresh-expired': 'never',
-            'refresh-timeout': 'never',
+            'refresh-timeout': 'auto',
             callback: function (token) { KmerHosting.token(token); },
             'expired-callback': function () { KmerHosting.token(''); },
-            'timeout-callback': function () { KmerHosting.token(''); },
             'unsupported-callback': function () { KmerHosting.token(''); },
             'error-callback': function () { KmerHosting.token(''); return true; },
             'before-interactive-callback': function () { KmerHosting.touch(true); },

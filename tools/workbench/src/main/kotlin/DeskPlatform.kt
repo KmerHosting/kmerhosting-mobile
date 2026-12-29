@@ -32,7 +32,7 @@ class DeskPlatform(private val res: File) : Platform {
     @Composable override fun flag(country: String): Painter? = remember(country) { file("assets/flags/$country.webp") }
     @Composable override fun remoteImage(url: String?): Painter? = null
 
-    @Composable override fun Captcha(round: Int, modifier: Modifier, onToken: (String?) -> Unit) =
+    @Composable override fun Captcha(round: Int, modifier: Modifier, onTouch: (Boolean) -> Unit, onToken: (String?) -> Unit) =
         Row(modifier.fillMaxWidth().height(64.dp).border(1.dp, kh.field, RoundedCornerShape(12.dp)).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Spinner(22.dp)
             Txt("Checking that you are human")

@@ -37,7 +37,7 @@ class HumanCheck {
     }
 
     @Composable
-    fun Row(modifier: Modifier = Modifier) = LocalPlatform.current.Captcha(round, modifier.fillMaxWidth()) { answer.complete(it) }
+    fun Row(modifier: Modifier = Modifier) = LocalPlatform.current.Captcha(round, modifier.fillMaxWidth(), {}) { answer.complete(it) }
 }
 
 /** What went wrong, in the customer's language. [wait]: minutes to say when the server asks to slow down. */

@@ -86,9 +86,10 @@ private fun SignInPage(steps: SignInSteps, ended: Boolean, languageOpen: Boolean
     val trouble = steps.trouble
     val noticeFocus = remember { FocusRequester() }
 
-    // A check that gives nothing for so long will not: say it, and let the customer start again.
-    LaunchedEffect(steps.checking) {
-        if (steps.checking) {
+    // A check that gives nothing for so long will not: say it, and let the customer start again. One that asks
+    // the customer for a touch waits for them.
+    LaunchedEffect(steps.checking, steps.touchAsked) {
+        if (steps.checking && !steps.touchAsked) {
             delay(30_000)
             steps.checkIsStuck()
         }
@@ -134,7 +135,7 @@ private fun SignInPage(steps: SignInSteps, ended: Boolean, languageOpen: Boolean
             ended -> ({ Note(Mood.Info, t("Your session has ended"), t("Sign in again to continue.")) })
             else -> null
         },
-        captcha = if (steps.checkWanted) ({ platform.Captcha(steps.round, Modifier, steps::captcha) }) else null,
+        captcha = if (steps.checkWanted) ({ platform.Captcha(steps.round, Modifier, { steps.touchAsked = it }, steps::captcha) }) else null,
         over = over,
     )
 }

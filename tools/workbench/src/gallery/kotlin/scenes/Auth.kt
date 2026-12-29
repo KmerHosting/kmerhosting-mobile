@@ -65,7 +65,7 @@ fun authScenes() = listOf(
     Scene("2.5", "ar") { SignInScreen(SignInView()) },
     Scene("2.6") { SignInScreen(SignInView(lastMethod = "google")) },
     Scene("2.7", keyboard = 229) { SignInScreen(filled, passwordFocused = true) },
-    Scene("2.8") { SignInScreen(filled.copy(checking = true), captcha = { LocalPlatform.current.Captcha(0, Modifier) {} }) },
+    Scene("2.8") { SignInScreen(filled.copy(checking = true), captcha = { LocalPlatform.current.Captcha(0, Modifier, {}) {} }) },
     Scene("2.9") { SignInScreen(filled.copy(checking = true), captcha = { CloudflareBox() }) },
     Scene("2.10") { SignInScreen(filled.copy(busy = true), captcha = { CloudflareBox() }) },
     Scene("2.11") { SignInScreen(filled.copy(passwordError = t("Incorrect email or password."))) },

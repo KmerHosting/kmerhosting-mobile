@@ -34,7 +34,7 @@ interface Platform {
     @Composable fun remoteImage(url: String?): Painter?
 
     /** Cloudflare Turnstile. Gives a token, null when it expired or failed. A token works once: change [round] to ask for another. */
-    @Composable fun Captcha(round: Int, modifier: Modifier, onToken: (String?) -> Unit)
+    @Composable fun Captcha(round: Int, modifier: Modifier, onTouch: (Boolean) -> Unit, onToken: (String?) -> Unit)
 
     /** The phone has a network, kept up to date. */
     @Composable fun isOnline(): Boolean

@@ -73,7 +73,8 @@ class AndroidPlatform(private val activity: FragmentActivity, private val prefs:
 
     @Composable override fun remoteImage(url: String?): Painter? = rememberRemoteImage(url)
 
-    @Composable override fun Captcha(round: Int, modifier: Modifier, onToken: (String?) -> Unit) = CaptchaView(round, modifier, kh.dark, I18n.language.code, onToken)
+    @Composable override fun Captcha(round: Int, modifier: Modifier, onTouch: (Boolean) -> Unit, onToken: (String?) -> Unit) =
+        CaptchaView(round, modifier, kh.dark, I18n.language.code, onTouch, onToken)
 
     @Composable override fun isOnline(): Boolean {
         val online by produceState(online()) {

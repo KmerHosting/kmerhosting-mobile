@@ -49,6 +49,8 @@ internal class SignInSteps(private val kmer: Kmer, private val platform: Platfor
         private set
     var checking by mutableStateOf(false)
         private set
+    /** The robot check waits for a touch of the customer. */
+    var touchAsked by mutableStateOf(false)
     private var stuck by mutableStateOf(false)
     private var token by mutableStateOf<String?>(null)
     val checkStuck: Boolean get() = stuck && token == null
