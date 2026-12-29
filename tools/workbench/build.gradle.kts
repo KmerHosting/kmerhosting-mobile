@@ -25,7 +25,7 @@ dependencies {
 }
 
 sourceSets {
-    main { kotlin.srcDirs("src/main/kotlin", "../../shared/src/commonMain/kotlin", "../../shared/src/jvmMain/kotlin", "../../app/src/main/kotlin/com/kmerhosting/app/ui") }
+    main { kotlin.srcDirs("src/main/kotlin", "src/gallery/kotlin", "../../shared/src/commonMain/kotlin", "../../shared/src/jvmMain/kotlin", "../../app/src/main/kotlin/com/kmerhosting/app/ui") }
     test { kotlin.srcDirs("../../shared/src/commonTest/kotlin") }
 }
 

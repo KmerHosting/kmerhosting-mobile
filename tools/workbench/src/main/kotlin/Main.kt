@@ -20,16 +20,8 @@ import com.kmerhosting.app.ui.theme.KhFonts
 import com.kmerhosting.shared.JvmFormats
 import com.kmerhosting.shared.Kmer
 import com.kmerhosting.shared.auth.Clock
-import com.kmerhosting.shared.auth.Prefs
-import com.kmerhosting.shared.auth.SecretStore
 import com.kmerhosting.shared.format.Translator
-import com.kmerhosting.shared.net.HttpEngine
-import com.kmerhosting.shared.net.HttpRequest
-import com.kmerhosting.shared.net.HttpResponse
-import com.kmerhosting.shared.net.NoAnswer
-import com.kmerhosting.shared.net.Socket
 import com.kmerhosting.shared.net.json
-import com.kmerhosting.shared.store.Cache
 import java.awt.Color
 import java.awt.Font as AwtFont
 import java.awt.RenderingHints
@@ -44,22 +36,6 @@ import javax.imageio.ImageIO
 import kotlin.math.abs
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-
-/** Moment of the approved screens: Tuesday December 29, 2026, 10:24 in Douala. */
-const val NOW = 1_798_536_240_000L
-
-private object NoStore : SecretStore, Prefs, Cache {
-    override fun read(name: String): String? = null
-    override fun write(name: String, value: String?) = Unit
-    override fun get(name: String): String? = null
-    override fun set(name: String, value: String?) = Unit
-    override fun clear() = Unit
-}
-
-private object NoNetwork : HttpEngine {
-    override suspend fun send(request: HttpRequest): HttpResponse = throw NoAnswer()
-    override suspend fun socket(url: String, headers: Map<String, String>, protocol: String?): Socket = throw NoAnswer()
-}
 
 // Close to what Android answers for the skeletons used by the app.
 private fun pattern(locale: Locale, skeleton: String): String {

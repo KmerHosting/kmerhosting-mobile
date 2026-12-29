@@ -1,0 +1,64 @@
+name: Phone
+
+# Opens the app on a virtual Android and prints what it shows. Started by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      part:
+        description: "app, gallery or all"
+        default: app
+      scenes:
+        description: "Screens of the gallery, such as 5.1:l 5.1:d"
+        default: ""
+      api:
+        default: "35"
+
+permissions:
+  contents: read
+
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew :app:assembleDebug
+      - name: Allow the emulator to use the processor
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SCENES: ${{ inputs.scenes }}
+          PART: ${{ inputs.part }}
+        with:
+          api-level: ${{ inputs.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: adb install -r app/build/outputs/apk/debug/app-debug.apk && bash tools/phone/check.sh "$PART"
+      - name: Pictures as text
+        run: |
+          python3 -m pip install -q pillow
+          python3 - <<'P'
+          import base64, glob, io
+          from PIL import Image
+          files = sorted(glob.glob("shots/*.png"))
+          for i in range(0, len(files), 6):
+              group = [Image.open(f).convert("RGB").resize((390, 844), Image.LANCZOS) for f in files[i:i + 6]]
+              sheet = Image.new("RGB", (400 * len(group), 844), (128, 134, 139))
+              for k, p in enumerate(group):
+                  sheet.paste(p, (400 * k, 0))
+              b = io.BytesIO()
+              sheet.save(b, "WEBP", quality=70)
+              text = base64.b64encode(b.getvalue()).decode()
+              print("SHEET", i // 6, " ".join(f[6:-4] for f in files[i:i + 6]))
+              for j in range(0, len(text), 3000):
+                  print("DATA", text[j:j + 3000])
+          P

@@ -15,13 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import com.kmerhosting.app.platform.AndroidPlatform
 import com.kmerhosting.app.platform.applyLanguage
+import com.kmerhosting.app.platform.fonts
 import com.kmerhosting.app.platform.startLanguage
 import com.kmerhosting.app.ui.Incoming
 import com.kmerhosting.app.ui.KmerApp
@@ -33,7 +31,6 @@ import com.kmerhosting.app.ui.opening.LocalVersionCode
 import com.kmerhosting.app.ui.platform.LocalBars
 import com.kmerhosting.app.ui.platform.LocalPlatform
 import com.kmerhosting.app.ui.platform.WindowBars
-import com.kmerhosting.app.ui.theme.KhFonts
 import kotlinx.coroutines.CancellationException
 
 class MainActivity : FragmentActivity() {
@@ -90,9 +87,4 @@ class MainActivity : FragmentActivity() {
         val system = WindowInsets.systemBars.asPaddingValues()
         return WindowBars(system.calculateTopPadding(), system.calculateBottomPadding(), WindowInsets.ime.asPaddingValues().calculateBottomPadding())
     }
-
-    private fun fonts() = KhFonts(
-        FontFamily(Font(R.font.google_sans_flex_regular, FontWeight(400)), Font(R.font.google_sans_flex_medium, FontWeight(500)), Font(R.font.google_sans_flex_semibold, FontWeight(600))),
-        FontFamily(Font(R.font.roboto_mono_regular, FontWeight(400)), Font(R.font.roboto_mono_medium, FontWeight(500))),
-    )
 }

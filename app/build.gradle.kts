@@ -41,6 +41,9 @@ android {
         }
     }
 
+    // Debug only: the scenes of the workbench, to see every screen on a real Android without an account.
+    sourceSets.getByName("debug").kotlin.directories.add(rootProject.file("tools/workbench/src/gallery/kotlin").path)
+
     buildFeatures { buildConfig = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
