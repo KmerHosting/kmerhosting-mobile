@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import com.kmerhosting.app.ui.LocalKmer
 import com.kmerhosting.app.ui.LocalToasts
 import com.kmerhosting.app.ui.components.Mood
 import com.kmerhosting.app.ui.platform.LocalPlatform
@@ -21,7 +22,7 @@ import kotlinx.coroutines.launch
 class Action internal constructor(
     private val scope: CoroutineScope,
     private val online: () -> Boolean,
-    private val onError: (ApiError) -> Unit,
+    private val onError: suspend (ApiError) -> Unit,
     private val block: suspend () -> Unit,
 ) {
     /** Running: give it to `busy` of the button. */
@@ -61,15 +62,19 @@ class Action internal constructor(
  * val restart = rememberAction { api.restart(id); toasts.show(Mood.Ok, t("{0} restarted.", name)) }
  * KhButton(t("Restart"), busy = restart.busy) { restart() }
  * ```
- * A failure goes to [onError]; by default it is a red message at the bottom of the screen. The action stops
- * with its screen: put in a store what must go on after it.
+ * A failure goes to [onError]; by default it is a red message at the bottom of the screen. An account closed by
+ * its owner is not a failure of the action: the store is told, and [CommonWindows] says it. The action stops with
+ * its screen: put in a store what must go on after it.
  */
 @Composable
 fun rememberAction(onError: ((ApiError) -> Unit)? = null, block: suspend () -> Unit): Action {
     val scope = rememberCoroutineScope()
+    val store = LocalKmer.current.store
     val platform = LocalPlatform.current
     val toasts = LocalToasts.current
     val latest by rememberUpdatedState(block)
     val failed by rememberUpdatedState(onError ?: { toasts.show(Mood.Error, errorText(it)) })
-    return remember(scope, platform) { Action(scope, platform::online, { failed(it) }) { latest() } }
+    return remember(scope, platform) {
+        Action(scope, platform::online, { if (it.code == "member_access_ended") store.refresh() else failed(it) }) { latest() }
+    }
 }

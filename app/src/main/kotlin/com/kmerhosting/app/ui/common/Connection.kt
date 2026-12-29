@@ -29,6 +29,7 @@ import com.kmerhosting.app.ui.components.Mood
 import com.kmerhosting.app.ui.i18n.formats
 import com.kmerhosting.app.ui.i18n.t
 import com.kmerhosting.app.ui.icons.Carbon
+import com.kmerhosting.app.ui.nav.LocalNavigator
 import com.kmerhosting.app.ui.platform.LocalPlatform
 import com.kmerhosting.app.ui.theme.Txt
 import com.kmerhosting.app.ui.theme.kh
@@ -42,13 +43,21 @@ internal object Offline {
 @Composable
 fun BoxScope.CommonWindows() {
     val store = LocalKmer.current.store
+    val nav = LocalNavigator.current
     val toasts = LocalToasts.current
     val back = t("You are back online.")
     WhenBackOnline {
         toasts.show(Mood.Ok, back)
         store.refresh()
     }
-    accountState().lostAccess?.let { name -> AccessRemovedModal(name, store::forgetLostAccess) }
+    val lost = accountState().lostAccess
+    LaunchedEffect(lost) {
+        if (lost == null) return@LaunchedEffect
+        // The screens of the lost account close; the person's own account is read again.
+        nav.reset()
+        store.refresh()
+    }
+    if (lost != null) AccessRemovedModal(lost, store::forgetLostAccess)
     Offline.retry?.let { retry ->
         OfflineModal(onClose = { Offline.retry = null }) {
             Offline.retry = null
