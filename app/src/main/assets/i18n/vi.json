@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}, vai trò {1}",
  "Your account can be deleted from {0}": "Có thể xóa tài khoản của bạn từ {0}",
  "An account can be deleted {0} days after it was created.": "Có thể xóa tài khoản sau {0} ngày kể từ khi tạo.",
- "Yours was created on {0}.": "Tài khoản của bạn được tạo ngày {0}."
+ "Yours was created on {0}.": "Tài khoản của bạn được tạo ngày {0}.",
+ "Low": "Thấp",
+ "Medium": "Trung bình",
+ "High": "Cao",
+ "Alerts can arrive late": "Thông báo có thể đến muộn",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Điện thoại này dừng ứng dụng để tiết kiệm pin. Trong phần cài đặt của ứng dụng, hãy cho phép ứng dụng chạy trong nền."
 }

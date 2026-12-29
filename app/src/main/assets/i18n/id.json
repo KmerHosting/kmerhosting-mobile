@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}, peran {1}",
  "Your account can be deleted from {0}": "Akun Anda dapat dihapus mulai {0}",
  "An account can be deleted {0} days after it was created.": "Akun dapat dihapus {0} hari setelah dibuat.",
- "Yours was created on {0}.": "Akun Anda dibuat pada {0}."
+ "Yours was created on {0}.": "Akun Anda dibuat pada {0}.",
+ "Low": "Rendah",
+ "Medium": "Sedang",
+ "High": "Tinggi",
+ "Alerts can arrive late": "Notifikasi bisa terlambat tiba",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Ponsel ini menghentikan aplikasi untuk menghemat baterai. Di setelan aplikasi, izinkan aplikasi berjalan di latar belakang."
 }

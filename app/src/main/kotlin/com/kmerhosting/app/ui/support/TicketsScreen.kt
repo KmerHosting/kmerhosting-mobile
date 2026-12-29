@@ -41,6 +41,7 @@ import com.kmerhosting.app.ui.icons.Carbon
 import com.kmerhosting.app.ui.nav.Tab
 import com.kmerhosting.app.ui.theme.Txt
 import com.kmerhosting.app.ui.theme.kh
+import com.kmerhosting.shared.support.Priority
 import com.kmerhosting.shared.support.Ticket
 import com.kmerhosting.shared.support.TicketFilter
 import com.kmerhosting.shared.support.matching
@@ -108,10 +109,20 @@ private fun TicketRow(ticket: Ticket, unread: Boolean, onClick: () -> Unit) = Ro
         Txt(detail(ticket), size = 13, line = 18, color = kh.t2, maxLines = 1)
         Spacer(Modifier.height(4.dp))
         val (word, tone) = ticket.state
-        Status(t(word), kh.of(tone))
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Status(t(word), kh.of(tone))
+            ticket.priority?.let { PriorityWord(it) }
+        }
     }
     if (unread) UnreadDot()
     Chevron()
+}
+
+/** "Priority High", beside the state of a request. */
+@Composable
+internal fun PriorityWord(priority: Priority) = Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Txt(t("Priority"), size = 13, line = 18, color = kh.t2, maxLines = 1)
+    Txt(t(priority.label), size = 13, line = 18, weight = 500, color = if (priority == Priority.High) kh.errText else kh.t1, maxLines = 1)
 }
 
 private fun detail(ticket: Ticket): String {

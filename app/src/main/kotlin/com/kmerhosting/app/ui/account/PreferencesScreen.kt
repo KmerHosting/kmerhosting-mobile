@@ -53,6 +53,9 @@ fun PreferencesScreen(
     wanted: Set<Alert>,
     email: NotificationPreferences?,
     sending: Boolean = false,
+    /** The phone may stop the app in the background. */
+    late: Boolean = false,
+    onAllowBackground: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onAlert: (Alert, Boolean) -> Unit = { _, _ -> },
     onEmail: (NotificationPreferences) -> Unit = {},
@@ -60,6 +63,10 @@ fun PreferencesScreen(
 ) = Page(top = { TopBar(t("Notifications")) }, tab = Tab.Account, over = over) {
     if (!allowed) Note(
         Mood.Warn, t("Notifications are off on this phone"), t("Turn them on in Android settings to receive alerts."), t("Open settings"), onLink = onOpenSettings,
+    )
+    if (allowed && late) Note(
+        Mood.Warn, t("Alerts can arrive late"), t("This phone stops apps to save its battery. In the settings of the app, allow it to run in the background."),
+        t("Open settings"), onLink = onAllowBackground,
     )
     Column {
         SectionTitle(t("On this phone"))
@@ -97,10 +104,11 @@ internal fun PreferencesPage() {
     // Read again when the customer comes back from the settings of the phone.
     val visible = platform.inForeground()
     val allowed = remember(visible) { platform.notificationsAllowed() }
+    val late = remember(visible) { platform.stopsApps() }
 
     PreferencesScreen(
         allowed, wanted, sending ?: own.value?.notificationPreferences, sending != null,
-        onOpenSettings = platform::openNotificationSettings,
+        late = late, onAllowBackground = platform::openAppSettings, onOpenSettings = platform::openNotificationSettings,
         onAlert = { alert, on ->
             choices.choose(alert, on)
             wanted = if (on) wanted + alert else wanted - alert

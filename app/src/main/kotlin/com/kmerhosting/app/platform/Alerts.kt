@@ -20,10 +20,14 @@ import com.kmerhosting.shared.auth.SessionManager
 import com.kmerhosting.shared.format.Formats
 import com.kmerhosting.shared.format.Language
 import com.kmerhosting.shared.format.Translator
+import com.kmerhosting.shared.net.ApiError
 import com.kmerhosting.shared.net.json
 import com.kmerhosting.shared.notifications.Alert
 import com.kmerhosting.shared.notifications.AlertCategory
+import com.kmerhosting.shared.notifications.AlertCheck
+import com.kmerhosting.shared.notifications.NotificationsApi
 import java.util.Locale
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -32,9 +36,16 @@ object Alerts {
     private const val BLUE = 0xFF1A73E8.toInt()
 
     /** Follows the session for as long as the app lives: checks in the background when signed in, nothing left after a sign-out. */
-    suspend fun follow(context: Context, kmer: Kmer): Unit = kmer.sessions.state.collect { state ->
+    suspend fun follow(context: Context, kmer: Kmer): Unit = kmer.sessions.state.collectLatest { state ->
         when (state) {
-            is SessionManager.State.SignedIn -> AlertWorker.schedule(context)
+            is SessionManager.State.SignedIn -> {
+                AlertWorker.schedule(context)
+                try {
+                    AlertCheck(NotificationsApi(kmer.backend), kmer.prefs, state.session.userId).start()
+                } catch (_: ApiError) {
+                    // The first check in the background starts instead.
+                }
+            }
             SessionManager.State.SignedOut -> {
                 AlertWorker.cancel(context)
                 NotificationManagerCompat.from(context).cancelAll()

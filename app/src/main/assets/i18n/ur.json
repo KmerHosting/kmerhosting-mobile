@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}، {1} کردار",
  "Your account can be deleted from {0}": "آپ کا اکاؤنٹ {0} سے حذف کیا جا سکتا ہے",
  "An account can be deleted {0} days after it was created.": "اکاؤنٹ بننے کے {0} دن بعد حذف کیا جا سکتا ہے۔",
- "Yours was created on {0}.": "آپ کا اکاؤنٹ {0} کو بنایا گیا تھا۔"
+ "Yours was created on {0}.": "آپ کا اکاؤنٹ {0} کو بنایا گیا تھا۔",
+ "Low": "کم",
+ "Medium": "درمیانی",
+ "High": "زیادہ",
+ "Alerts can arrive late": "اطلاعات دیر سے پہنچ سکتی ہیں",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "یہ فون بیٹری بچانے کے لیے ایپس بند کر دیتا ہے۔ ایپ کی ترتیبات میں اسے پس منظر میں چلنے کی اجازت دیں۔"
 }

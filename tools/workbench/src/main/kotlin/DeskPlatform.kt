@@ -20,6 +20,7 @@ import com.kmerhosting.app.ui.platform.Platform
 import com.kmerhosting.app.ui.platform.UnlockResult
 import com.kmerhosting.app.ui.theme.Txt
 import com.kmerhosting.app.ui.theme.kh
+import com.kmerhosting.shared.notifications.Alert
 import java.io.File
 import java.util.Locale
 import org.jetbrains.skia.Image
@@ -59,6 +60,9 @@ class DeskPlatform(private val res: File) : Platform {
     override fun notificationsAllowed() = true
     override fun askNotifications(onResult: (Boolean) -> Unit) = onResult(true)
     override fun openNotificationSettings() = Unit
+    override fun showAlert(alert: Alert) = Unit
+    override fun stopsApps() = false
+    override fun openAppSettings() = Unit
     override fun signInWithGoogle(onResult: (OutsideSignIn) -> Unit) = onResult(OutsideSignIn.Cancelled)
     override fun startUpdate() = Unit
     override val fromStore = false

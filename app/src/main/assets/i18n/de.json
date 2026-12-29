@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}, Rolle {1}",
  "Your account can be deleted from {0}": "Ihr Konto kann ab dem {0} gelöscht werden",
  "An account can be deleted {0} days after it was created.": "Ein Konto kann {0} Tage nach seiner Erstellung gelöscht werden.",
- "Yours was created on {0}.": "Ihres wurde am {0} erstellt."
+ "Yours was created on {0}.": "Ihres wurde am {0} erstellt.",
+ "Low": "Niedrig",
+ "Medium": "Mittel",
+ "High": "Hoch",
+ "Alerts can arrive late": "Benachrichtigungen können verspätet ankommen",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Dieses Telefon beendet Apps, um den Akku zu schonen. Erlauben Sie der App in ihren Einstellungen, im Hintergrund zu laufen."
 }

@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import com.kmerhosting.app.ui.Incoming
 import com.kmerhosting.app.ui.LocalKmer
+import com.kmerhosting.app.ui.i18n.I18n
 import com.kmerhosting.app.ui.nav.BillingRoute
 import com.kmerhosting.app.ui.nav.LocalNavigator
 import com.kmerhosting.app.ui.nav.Navigator
@@ -13,8 +14,9 @@ import com.kmerhosting.app.ui.nav.ServicesRoute
 import com.kmerhosting.app.ui.nav.SupportRoute
 import com.kmerhosting.app.ui.nav.Tab
 import com.kmerhosting.app.ui.platform.LocalPlatform
-import com.kmerhosting.shared.notifications.AlertLog
+import com.kmerhosting.shared.notifications.AlertCheck
 import com.kmerhosting.shared.notifications.AlertTarget
+import com.kmerhosting.shared.notifications.NotificationsApi
 import com.kmerhosting.shared.notifications.RealtimeClient
 import com.kmerhosting.shared.notifications.notifications
 import com.kmerhosting.shared.support.support
@@ -23,15 +25,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
- * To put once behind the sign-in. While the app is on the screen, reads the data again as soon as KmerHosting
- * announces something new, and opens the screen of a notification that was touched.
+ * To put once behind the sign-in. While the app is on the screen, shows what KmerHosting announces, reads the data again, and opens the screen of a notification that was touched.
  */
 @Composable
 fun LiveUpdates() {
     val kmer = LocalKmer.current
     val nav = LocalNavigator.current
     val user = kmer.sessions.session?.userId ?: return
-    val shown = LocalPlatform.current.inForeground()
+    val platform = LocalPlatform.current
+    val shown = platform.inForeground()
     LaunchedEffect(kmer, user, shown) {
         if (!shown) return@LaunchedEffect
         val news = Channel<Unit>(Channel.CONFLATED)
@@ -45,9 +47,14 @@ fun LiveUpdates() {
                 launch { kmer.support.changed() }
             }
         }
-        val log = AlertLog(kmer.prefs, user)
+        val check = AlertCheck(NotificationsApi(kmer.backend), kmer.prefs, user)
         RealtimeClient(kmer.http, kmer.sessions).listen { signal ->
-            (signal as? RealtimeClient.Signal.New)?.event?.let { log.add(listOf(it.id)) }
+            (signal as? RealtimeClient.Signal.New)?.event?.let { event ->
+                val alert = check.announced(event, I18n.translator, I18n.formats ?: return@let, kmer.store.state.value.data?.summary?.services.orEmpty())
+                // The conversation on the screen shows the reply by itself.
+                val open = nav.current as? SupportRoute.Ticket
+                if (alert != null && (open == null || alert.target != AlertTarget.Ticket(open.id))) platform.showAlert(alert)
+            }
             news.trySend(Unit)
         }
     }

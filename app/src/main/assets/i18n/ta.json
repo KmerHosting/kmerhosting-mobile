@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}, {1} பங்கு",
  "Your account can be deleted from {0}": "உங்கள் கணக்கை {0} முதல் நீக்கலாம்",
  "An account can be deleted {0} days after it was created.": "கணக்கு உருவாக்கப்பட்ட {0} நாட்களுக்குப் பிறகு அதை நீக்கலாம்.",
- "Yours was created on {0}.": "உங்கள் கணக்கு {0} அன்று உருவாக்கப்பட்டது."
+ "Yours was created on {0}.": "உங்கள் கணக்கு {0} அன்று உருவாக்கப்பட்டது.",
+ "Low": "குறைவு",
+ "Medium": "நடுத்தரம்",
+ "High": "அதிகம்",
+ "Alerts can arrive late": "அறிவிப்புகள் தாமதமாக வரலாம்",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "பேட்டரியைச் சேமிக்க இந்த ஃபோன் ஆப்ஸை நிறுத்துகிறது. ஆப்ஸின் அமைப்புகளில், பின்னணியில் இயங்க அதை அனுமதிக்கவும்."
 }

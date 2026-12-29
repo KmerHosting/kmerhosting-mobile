@@ -66,24 +66,42 @@ class AlertCheck(
     private val log = AlertLog(prefs, userId)
     private fun key(name: String) = "alerts.$userId.$name"
 
+    /**
+     * To call at the sign-in: what happens from this moment on is announced, even before the first check in the
+     * background. Does nothing later. Throws `ApiError` when the server cannot be read.
+     */
+    suspend fun start() {
+        if (prefs.get(key("since")) != null) return
+        prefs.set(key("since"), api.newest() ?: BEGINNING)
+        others()
+    }
+
+    /** Alert of an event that was announced while the app is open. Null: already shown, or not wanted. */
+    fun announced(event: Event, texts: Translator, formats: Formats, services: List<Service>): Alert? {
+        if (log.has(event.id)) return null
+        log.add(listOf(event.id))
+        return Alert.of(event, EventWords(texts, formats, services))?.takeIf { choices.allows(it.category) }
+    }
+
     /** Alerts to show now, oldest first. Throws `ApiError` when the server cannot be read. */
     suspend fun run(texts: Translator, formats: Formats, services: List<Service>): List<Alert> {
         val since = prefs.get(key("since"))
         if (since == null) {
-            val newest = api.newest() ?: BEGINNING
-            prefs.set(key("since"), newest)
-            others()
+            start()
             return emptyList()
         }
         val events = everything(since) ?: api.since(since).let { found ->
             found.lastOrNull()?.createdAt?.let { prefs.set(key("since"), it) }
             found + if (turn()) others() else emptyList()
         }
-        val fresh = events.filter { it.unread && !log.has(it.id) }.distinctBy { it.id }
+        val fresh = events.filter { waits(it) && !log.has(it.id) }.distinctBy { it.id }
         log.add(fresh.map { it.id })
         val words = EventWords(texts, formats, services)
         return fresh.mapNotNull { Alert.of(it, words) }.filter { choices.allows(it.category) }
     }
+
+    /** Not read elsewhere yet. The security of the account is said on every phone: whoever just signed in could have read it. */
+    private fun waits(event: Event) = event.unread || AlertCategory.of(event) == AlertCategory.Security
 
     /** Every event written after [since], once the server is known to give them all in one reading. Null otherwise. */
     private suspend fun everything(since: String): List<Event>? {

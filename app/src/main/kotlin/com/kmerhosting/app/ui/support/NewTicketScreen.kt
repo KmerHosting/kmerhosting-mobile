@@ -48,12 +48,13 @@ import com.kmerhosting.app.ui.theme.LocalFonts
 import com.kmerhosting.app.ui.theme.Txt
 import com.kmerhosting.app.ui.theme.kh
 import com.kmerhosting.shared.support.Department
+import com.kmerhosting.shared.support.Priority
 import com.kmerhosting.shared.support.SupportLimits
 
 /** A service the request can be about. */
 data class About(val id: String, val name: String)
 
-enum class NewTicketSheet { Department, About }
+enum class NewTicketSheet { Department, About, Priority }
 
 /** What the form shows. */
 data class NewTicketView(
@@ -61,6 +62,7 @@ data class NewTicketView(
     /** Services of the account; the line is not drawn without any. */
     val services: List<About> = emptyList(),
     val about: String? = null,
+    val priority: Priority = Priority.Medium,
     val subject: String = "",
     val message: String = "",
     val subjectError: String? = null,
@@ -79,6 +81,7 @@ fun NewTicketScreen(
     onSheet: (NewTicketSheet?) -> Unit = {},
     onDepartment: (Department) -> Unit = {},
     onAbout: (String?) -> Unit = {},
+    onPriority: (Priority) -> Unit = {},
     onSubject: (String) -> Unit = {},
     onMessage: (String) -> Unit = {},
     onAttach: () -> Unit = {},
@@ -94,6 +97,9 @@ fun NewTicketScreen(
             NewTicketSheet.About -> Sheet(t("About"), { onSheet(null) }) {
                 SheetRows(listOf<About?>(null) + view.services) { Choice(it?.name ?: t("No service in particular"), it?.id == view.about) { onAbout(it?.id) } }
             }
+            NewTicketSheet.Priority -> Sheet(t("Priority"), { onSheet(null) }) {
+                SheetRows(Priority.entries) { Choice(t(it.label), it == view.priority) { onPriority(it) } }
+            }
             null -> Unit
         }
     },
@@ -105,6 +111,8 @@ fun NewTicketScreen(
         Picker(view.services.firstOrNull { it.id == view.about }?.name ?: t("No service in particular"), label = t("About")) { if (open) onSheet(NewTicketSheet.About) }
         Spacer(Modifier.height(16.dp))
     }
+    Picker(t(view.priority.label), label = t("Priority")) { if (open) onSheet(NewTicketSheet.Priority) }
+    Spacer(Modifier.height(16.dp))
     Field(view.subject, { if (open) onSubject(it) }, label = t("Subject"), error = view.subjectError)
     Spacer(Modifier.height(16.dp))
     Field(view.message, { if (open) onMessage(it) }, label = t("Message"), placeholder = t("Describe your request"), lines = 5, error = view.messageError)

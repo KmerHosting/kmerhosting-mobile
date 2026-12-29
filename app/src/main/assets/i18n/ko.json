@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}, {1} 역할",
  "Your account can be deleted from {0}": "{0}부터 계정을 삭제할 수 있습니다",
  "An account can be deleted {0} days after it was created.": "계정은 생성 후 {0}일이 지나면 삭제할 수 있습니다.",
- "Yours was created on {0}.": "고객님의 계정은 {0}에 생성되었습니다."
+ "Yours was created on {0}.": "고객님의 계정은 {0}에 생성되었습니다.",
+ "Low": "낮음",
+ "Medium": "보통",
+ "High": "높음",
+ "Alerts can arrive late": "알림이 늦게 도착할 수 있습니다",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "이 휴대전화는 배터리를 절약하기 위해 앱을 중지합니다. 앱 설정에서 백그라운드 실행을 허용하세요."
 }

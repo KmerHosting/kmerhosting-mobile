@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}, {1} rolü",
  "Your account can be deleted from {0}": "Hesabınız şu tarihten itibaren silinebilir: {0}",
  "An account can be deleted {0} days after it was created.": "Bir hesap, oluşturulmasından {0} gün sonra silinebilir.",
- "Yours was created on {0}.": "Sizin hesabınızın oluşturulma tarihi: {0}."
+ "Yours was created on {0}.": "Sizin hesabınızın oluşturulma tarihi: {0}.",
+ "Low": "Düşük",
+ "Medium": "Orta",
+ "High": "Yüksek",
+ "Alerts can arrive late": "Bildirimler geç gelebilir",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Bu telefon, pilden tasarruf etmek için uygulamaları durdurur. Uygulamanın ayarlarında arka planda çalışmasına izin verin."
 }

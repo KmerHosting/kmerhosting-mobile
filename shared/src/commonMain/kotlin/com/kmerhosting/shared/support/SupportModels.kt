@@ -3,6 +3,7 @@ package com.kmerhosting.shared.support
 import com.kmerhosting.shared.account.Tone
 import com.kmerhosting.shared.auth.Prefs
 import com.kmerhosting.shared.net.json
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -27,7 +28,11 @@ data class Ticket(
     val ratingComment: String? = null,
     /** Service it is about, without "service:", when the server says it. */
     val serviceId: String? = null,
+    /** "low", "medium" or "high"; null when the server does not say it. */
+    @SerialName("priority") val priorityCode: String? = null,
 ) {
+    val priority: Priority? get() = priorityCode?.let { code -> Priority.entries.firstOrNull { it.code == code } ?: Priority.Medium }
+
     val closed: Boolean get() = status == "closed"
 
     /** Date shown in the list. */
@@ -88,6 +93,13 @@ enum class Department(val label: String) {
     Support("Support"), Billing("Billing"), Sales("Sales"), Migrations("Migrations"), Hello("Hello");
 
     val email: String get() = "${label.lowercase()}@kmerhosting.com"
+}
+
+/** How urgent a request is for the customer. [label] is an English key. */
+enum class Priority(val label: String) {
+    Low("Low"), Medium("Medium"), High("High");
+
+    val code: String get() = name.lowercase()
 }
 
 /** Chips above the list. */

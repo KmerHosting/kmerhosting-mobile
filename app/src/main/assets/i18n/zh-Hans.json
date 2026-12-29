@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}，{1}角色",
  "Your account can be deleted from {0}": "您的账户可从{0}起删除",
  "An account can be deleted {0} days after it was created.": "账户创建满 {0} 天后可以删除。",
- "Yours was created on {0}.": "您的账户创建于{0}。"
+ "Yours was created on {0}.": "您的账户创建于{0}。",
+ "Low": "低",
+ "Medium": "中",
+ "High": "高",
+ "Alerts can arrive late": "通知可能会延迟送达",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "此手机会停止应用以节省电量。请在应用设置中允许其在后台运行。"
 }

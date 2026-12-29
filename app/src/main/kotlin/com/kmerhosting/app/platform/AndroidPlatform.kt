@@ -1,5 +1,6 @@
 package com.kmerhosting.app.platform
 
+import android.app.ActivityManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipDescription
@@ -9,8 +10,10 @@ import android.graphics.BitmapFactory
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.Uri
 import android.os.Build
 import android.os.PersistableBundle
+import android.os.PowerManager
 import android.provider.Settings
 import android.telephony.TelephonyManager
 import android.view.WindowManager
@@ -42,7 +45,11 @@ import com.kmerhosting.app.ui.platform.UnlockResult
 import com.kmerhosting.app.ui.theme.kh
 import com.kmerhosting.shared.JvmCrypto
 import com.kmerhosting.shared.auth.Prefs
+import com.kmerhosting.shared.notifications.Alert
 import java.util.Locale
+
+/** Brands that stop the apps left by the customer unless their settings say otherwise. */
+private val STRICT = setOf("xiaomi", "redmi", "poco", "huawei", "honor", "oppo", "realme", "vivo", "oneplus", "tecno", "infinix", "itel")
 
 /** The screens' requests, answered by Android. */
 class AndroidPlatform(private val activity: FragmentActivity, private val prefs: Prefs) : Platform {
@@ -149,6 +156,19 @@ class AndroidPlatform(private val activity: FragmentActivity, private val prefs:
     override fun askNotifications(onResult: (Boolean) -> Unit) = notifications.ask(onResult)
     override fun openNotificationSettings() = quietly {
         activity.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName))
+    }
+
+    override fun showAlert(alert: Alert) = Alerts.show(activity.applicationContext, listOf(alert), Wording.of(activity, prefs))
+
+    override fun stopsApps(): Boolean {
+        val power = activity.getSystemService(PowerManager::class.java)
+        if (power.isIgnoringBatteryOptimizations(activity.packageName)) return false
+        val restricted = Build.VERSION.SDK_INT >= 28 && activity.getSystemService(ActivityManager::class.java).isBackgroundRestricted
+        return restricted || power.isPowerSaveMode || Build.MANUFACTURER.lowercase() in STRICT
+    }
+
+    override fun openAppSettings() = quietly {
+        activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null)))
     }
 
     override fun signInWithGoogle(onResult: (OutsideSignIn) -> Unit) = google.ask(onResult)

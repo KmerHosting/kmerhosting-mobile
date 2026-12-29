@@ -72,6 +72,7 @@ fun accountScenes() = listOf(
     Scene("12.22", keyboard = 229) { DeletionScreen(rules) { DeletionSheet("DEL", false, {}, {}, {}, focused = true) } },
     Scene("12.23") { DeletionScreen(rules) { DeletionSheet("DELETE", true, {}, {}, {}) } },
     Scene("12.24") { DeletedScreen(EMAIL) {} },
+    Scene("12.27", "fr") { PreferencesScreen(true, standard, emails, late = true) },
     Scene("12.25") { DeletionScreen(rules.copy(wait = wait)) },
     Scene("12.26", "fr") { DeletionScreen(DeletionView(services = blocked.take(1), wait = wait)) },
 )

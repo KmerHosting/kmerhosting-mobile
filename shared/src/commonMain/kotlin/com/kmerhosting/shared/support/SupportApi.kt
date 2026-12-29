@@ -25,12 +25,12 @@ class SupportApi(private val backend: Backend, private val http: HttpEngine) {
 
     /**
      * Never sent twice by itself: the customer would have two requests. [key] belongs to one draft: the server
-     * answers a second try with the first result. An older server ignores it, and [serviceId] too.
+     * answers a second try with the first result. An older server ignores it, [serviceId] and [priority] too.
      */
-    suspend fun create(department: Department, subject: String, message: String, files: List<Upload>, serviceId: String?, key: String): CreatedTicket {
+    suspend fun create(department: Department, subject: String, message: String, files: List<Upload>, serviceId: String?, priority: Priority, key: String): CreatedTicket {
         val answer = call(
             "tickets", "recipient" to department.email, "subject" to subject, "message" to message, "attachments" to files.map(::file),
-            "serviceId" to serviceId, "requestKey" to key, timeoutMillis = timeout(files),
+            "serviceId" to serviceId, "priority" to priority.code, "requestKey" to key, timeoutMillis = timeout(files),
         )
         return CreatedTicket(answer.str("ticketId").orEmpty(), answer.str("reference").orEmpty())
     }

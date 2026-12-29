@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}, роль: {1}",
  "Your account can be deleted from {0}": "Ваш аккаунт можно удалить с {0}",
  "An account can be deleted {0} days after it was created.": "Аккаунт можно удалить через {0} дней после его создания.",
- "Yours was created on {0}.": "Ваш создан: {0}."
+ "Yours was created on {0}.": "Ваш создан: {0}.",
+ "Low": "Низкий",
+ "Medium": "Средний",
+ "High": "Высокий",
+ "Alerts can arrive late": "Уведомления могут приходить с опозданием",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Этот телефон останавливает приложения, чтобы экономить заряд. В настройках приложения разрешите ему работать в фоновом режиме."
 }

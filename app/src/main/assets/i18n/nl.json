@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}, rol {1}",
  "Your account can be deleted from {0}": "Uw account kan worden verwijderd vanaf {0}",
  "An account can be deleted {0} days after it was created.": "Een account kan {0} dagen na het aanmaken worden verwijderd.",
- "Yours was created on {0}.": "Het uwe is aangemaakt op {0}."
+ "Yours was created on {0}.": "Het uwe is aangemaakt op {0}.",
+ "Low": "Laag",
+ "Medium": "Gemiddeld",
+ "High": "Hoog",
+ "Alerts can arrive late": "Meldingen kunnen laat aankomen",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Deze telefoon stopt apps om de batterij te sparen. Sta de app in de instellingen toe om op de achtergrond te werken."
 }

@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}، دور {1}",
  "Your account can be deleted from {0}": "يمكن حذف حسابك ابتداءً من {0}",
  "An account can be deleted {0} days after it was created.": "يمكن حذف الحساب بعد {0} يومًا من إنشائه.",
- "Yours was created on {0}.": "أُنشئ حسابك في {0}."
+ "Yours was created on {0}.": "أُنشئ حسابك في {0}.",
+ "Low": "منخفضة",
+ "Medium": "متوسطة",
+ "High": "عالية",
+ "Alerts can arrive late": "قد تصل التنبيهات متأخرة",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "يوقف هذا الهاتف التطبيقات لتوفير البطارية. في إعدادات التطبيق، اسمح له بالعمل في الخلفية."
 }

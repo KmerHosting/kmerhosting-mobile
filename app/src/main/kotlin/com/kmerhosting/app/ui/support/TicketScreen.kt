@@ -145,6 +145,10 @@ private fun Header(ticket: Ticket) = Column(Modifier.fillMaxWidth()) {
             Status(t(word), kh.of(tone))
             Small(ticket.reference)
         }
+        ticket.priority?.let {
+            Spacer(Modifier.height(4.dp))
+            PriorityWord(it)
+        }
     }
     Box(Modifier.fillMaxWidth().height(1.dp).background(kh.line))
 }

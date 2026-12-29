@@ -17,13 +17,14 @@ import com.kmerhosting.shared.support.Attachment
 import com.kmerhosting.shared.support.Message
 import com.kmerhosting.shared.support.Ticket
 
-private fun ticket(id: String, reference: String, subject: String, status: String, at: String) = Ticket(id, reference, "support@kmerhosting.com", subject, status, at, at, at, "staff")
-private val restore = ticket("1", "KH-7F21A9C4", "Restore my site from yesterday", "answered", "2026-12-29T08:20:00Z")
+private fun ticket(id: String, reference: String, subject: String, status: String, at: String, priority: String = "medium") =
+    Ticket(id, reference, "support@kmerhosting.com", subject, status, at, at, at, "staff", priorityCode = priority)
+private val restore = ticket("1", "KH-7F21A9C4", "Restore my site from yesterday", "answered", "2026-12-29T08:20:00Z", "high")
 private val tickets = listOf(
     restore,
     ticket("2", "KH-3B90D1E8", "Move my domain to KmerHosting", "in_progress", "2026-12-27T08:20:00Z"),
     ticket("3", "KH-A2C4417B", "Invoice with my company name", "customer_reply", "2026-12-22T08:20:00Z"),
-    ticket("4", "KH-91E0B6F2", "Slow site in the evening", "closed", "2026-12-03T08:20:00Z"),
+    ticket("4", "KH-91E0B6F2", "Slow site in the evening", "closed", "2026-12-03T08:20:00Z", "low"),
 )
 
 private val form = NewTicketView(
@@ -63,4 +64,8 @@ fun supportScenes() = listOf(
     thread("10.17", closed.copy(rating = RatingView())),
     thread("10.18", closed.copy(messages = listOf(thanks), rating = RatingView(true, "Quick and clear answer."))),
     thread("10.19", closed.copy(rating = RatingView(true, done = true))),
+    new("10.90", form.copy(sheet = NewTicketSheet.Priority)),
+    Scene("10.91", "de") { TicketsScreen(TicketsView(tickets)) },
+    Scene("10.92", "ta") { TicketScreen(open) },
+    Scene("10.93", "ar") { TicketsScreen(TicketsView(tickets)) },
 )

@@ -43,6 +43,36 @@ class AlertCheckTest {
     }
 
     @Test
+    fun whatHappensRightAfterTheSignInIsAnnounced() = runTest {
+        rows = listOf(row(1))
+        AlertCheck(api, prefs, "me").start()
+        // Before the first check in the background.
+        rows = listOf(row(2))
+        assertEquals(listOf("central:e2"), check())
+        // Another sign-in on the same phone does not start again.
+        AlertCheck(api, prefs, "me").start()
+        assertEquals("2026-12-29T08:02:00.5+00:00", prefs.get("alerts.me.since"))
+    }
+
+    @Test
+    fun aSignInElsewhereIsSaidEvenWhenItWasReadThere() = runTest {
+        check()
+        rows = listOf(row(2, "new_sign_in", read = true), row(3, read = true))
+        assertEquals(listOf("central:e2"), check())
+    }
+
+    @Test
+    fun anEventAnnouncedInTheOpenAppIsShownOnce() = runTest {
+        check()
+        val event = Event(id = "central:e2", type = "new_sign_in", createdAt = "2026-12-29T08:02:00Z")
+        val open = AlertCheck(api, prefs, "me")
+        assertEquals("central:e2", open.announced(event, Translator("en"), PlainFormats, emptyList())?.id)
+        assertNull(open.announced(event, Translator("en"), PlainFormats, emptyList()))
+        rows = listOf(row(2, "new_sign_in"))
+        assertTrue(check().isEmpty())
+    }
+
+    @Test
     fun whatTheAppShowedIsNotAnnounced() = runTest {
         check()
         AlertLog(prefs, "me").add(listOf("central:e2"))

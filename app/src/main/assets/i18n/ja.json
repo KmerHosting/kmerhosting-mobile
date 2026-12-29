@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}、{1}の役割",
  "Your account can be deleted from {0}": "アカウントは{0}から削除できます",
  "An account can be deleted {0} days after it was created.": "アカウントは作成から{0}日後に削除できます。",
- "Yours was created on {0}.": "お客様のアカウントの作成日は{0}です。"
+ "Yours was created on {0}.": "お客様のアカウントの作成日は{0}です。",
+ "Low": "低",
+ "Medium": "中",
+ "High": "高",
+ "Alerts can arrive late": "通知が遅れて届くことがあります",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "この端末は電池を節約するためにアプリを停止します。アプリの設定で、バックグラウンドでの動作を許可してください。"
 }

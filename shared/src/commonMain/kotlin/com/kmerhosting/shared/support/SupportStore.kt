@@ -46,7 +46,7 @@ class SupportStore(private val api: SupportApi, private val cache: Cache, privat
     private class Attempt(val subject: String, val message: String, val known: Set<String>?)
 
     /** What makes a new request the same one at the next try. */
-    private data class Draft(val department: Department, val subject: String, val message: String, val serviceId: String?, val files: List<Pair<String, Int>>)
+    private data class Draft(val department: Department, val subject: String, val message: String, val serviceId: String?, val priority: Priority, val files: List<Pair<String, Int>>)
 
     private val _state = MutableStateFlow(SupportState())
     val state: StateFlow<SupportState> = _state.asStateFlow()
@@ -136,7 +136,7 @@ class SupportStore(private val api: SupportApi, private val cache: Cache, privat
     }
 
     /** [serviceId]: the service it is about, without "service:". */
-    suspend fun create(department: Department, subject: String, message: String, files: List<Upload>, serviceId: String? = null): CreatedTicket = withContext(NonCancellable) {
+    suspend fun create(department: Department, subject: String, message: String, files: List<Upload>, serviceId: String? = null, priority: Priority = Priority.Medium): CreatedTicket = withContext(NonCancellable) {
         val title = subject.trim()
         val text = message.trim()
         // The first try lost its answer: it may have arrived.
@@ -145,12 +145,12 @@ class SupportStore(private val api: SupportApi, private val cache: Cache, privat
             unsent = null
             return@withContext found
         } }
-        val draft = Draft(department, title, text, serviceId, files.map { it.name to it.bytes.size })
+        val draft = Draft(department, title, text, serviceId, priority, files.map { it.name to it.bytes.size })
         val key = unsent?.takeIf { it.first == draft }?.second ?: newKey()
         unsent = draft to key
         val attempt = Attempt(title, text, _state.value.tickets?.map { it.id }?.toSet())
         val created = try {
-            api.create(department, title, text, files, serviceId, key)
+            api.create(department, title, text, files, serviceId, priority, key)
         } catch (error: ApiError) {
             if (!error.offline) throw error
             doubtful = attempt

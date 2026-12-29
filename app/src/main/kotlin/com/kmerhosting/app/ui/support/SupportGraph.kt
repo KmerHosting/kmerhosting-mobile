@@ -116,7 +116,7 @@ private fun NewTicket(store: SupportStore, serviceId: String?) {
         // Its last line names the service to the team, whatever the version of the server.
         val about = services.firstOrNull { it.id == view.about }
         val message = view.message.trim() + about?.let { "\n\nService: ${it.name}" }.orEmpty()
-        val created = store.create(view.department, view.subject, message, uploads(view.files), about?.id?.takeIf { it.startsWith("service:") }?.substringAfter(':'))
+        val created = store.create(view.department, view.subject, message, uploads(view.files), about?.id?.takeIf { it.startsWith("service:") }?.substringAfter(':'), view.priority)
         nav.replace(Submitted(created.id, created.reference))
     }
     NewTicketScreen(
@@ -124,6 +124,7 @@ private fun NewTicket(store: SupportStore, serviceId: String?) {
         onSheet = { view = view.copy(sheet = it) },
         onDepartment = { view = view.copy(department = it, sheet = null) },
         onAbout = { view = view.copy(about = it, sheet = null) },
+        onPriority = { view = view.copy(priority = it, sheet = null) },
         onSubject = { view = view.copy(subject = it.take(SupportLimits.subject.last), subjectError = null) },
         // Room is kept for the line of the service.
         onMessage = { view = view.copy(message = it.take(SupportLimits.message.last - 300), messageError = null) },

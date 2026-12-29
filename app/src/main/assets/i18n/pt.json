@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}, função {1}",
  "Your account can be deleted from {0}": "A sua conta pode ser eliminada a partir de {0}",
  "An account can be deleted {0} days after it was created.": "Uma conta pode ser eliminada {0} dias após a sua criação.",
- "Yours was created on {0}.": "A sua foi criada em {0}."
+ "Yours was created on {0}.": "A sua foi criada em {0}.",
+ "Low": "Baixa",
+ "Medium": "Média",
+ "High": "Alta",
+ "Alerts can arrive late": "Os alertas podem chegar tarde",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Este telemóvel para as aplicações para poupar bateria. Nas definições da aplicação, permita que funcione em segundo plano."
 }

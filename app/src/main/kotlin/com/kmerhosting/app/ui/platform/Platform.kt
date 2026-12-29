@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.kmerhosting.shared.notifications.Alert
 
 /** A file chosen on the phone. */
 class PickedFile(val name: String, val type: String, val bytes: ByteArray)
@@ -75,6 +76,15 @@ interface Platform {
     fun notificationsAllowed(): Boolean
     fun askNotifications(onResult: (Boolean) -> Unit)
     fun openNotificationSettings()
+
+    /** The same notification as when the app is closed. */
+    fun showAlert(alert: Alert)
+
+    /** This phone may stop the app when it is closed, and its alerts then wait for the next opening. */
+    fun stopsApps(): Boolean
+
+    /** Page of the app in the settings of the phone: battery, automatic start. */
+    fun openAppSettings()
 
     fun signInWithGoogle(onResult: (OutsideSignIn) -> Unit)
 

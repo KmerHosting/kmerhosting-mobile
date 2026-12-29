@@ -767,5 +767,10 @@
  "{0}, {1} role": "{0}, {1} ભૂમિકા",
  "Your account can be deleted from {0}": "તમારું ખાતું {0} થી કાઢી શકાશે",
  "An account can be deleted {0} days after it was created.": "ખાતું બન્યાના {0} દિવસ પછી તેને કાઢી શકાય છે.",
- "Yours was created on {0}.": "તમારું ખાતું {0} ના રોજ બન્યું હતું."
+ "Yours was created on {0}.": "તમારું ખાતું {0} ના રોજ બન્યું હતું.",
+ "Low": "ઓછી",
+ "Medium": "મધ્યમ",
+ "High": "ઉચ્ચ",
+ "Alerts can arrive late": "સૂચનાઓ મોડી આવી શકે છે",
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "આ ફોન બેટરી બચાવવા ઍપ બંધ કરે છે. ઍપના સેટિંગમાં તેને બૅકગ્રાઉન્ડમાં ચાલવાની મંજૂરી આપો."
 }
