@@ -11,4 +11,6 @@ val registry: List<() -> List<Scene>> = listOf(
     ::commonScenes,
     ::billingScenes,
     ::accountScenes,
+    ::commonScenes,
+    ::supportScenes, ::notificationsScenes,
 )
