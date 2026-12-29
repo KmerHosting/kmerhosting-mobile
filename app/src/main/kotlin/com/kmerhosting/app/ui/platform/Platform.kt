@@ -1,0 +1,82 @@
+package com.kmerhosting.app.ui.platform
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** A file chosen on the phone. */
+class PickedFile(val name: String, val type: String, val bytes: ByteArray)
+
+enum class UnlockResult { Unlocked, Failed, Cancelled }
+
+/** Result of a sign-in made in a window of Google or in the browser. */
+sealed interface OutsideSignIn {
+    data class GoogleToken(val idToken: String, val nonce: String) : OutsideSignIn
+    data object Cancelled : OutsideSignIn
+    data object Failed : OutsideSignIn
+}
+
+/**
+ * Everything the screens ask of the phone. The screens never use Android directly: this keeps them
+ * identical in the app and in the workbench that compares them with the approved designs.
+ */
+interface Platform {
+    /** "logo_mark", "logo_stacked", "google_g". */
+    @Composable fun image(name: String): Painter
+
+    /** Round flag of a country ("cm"), or null. */
+    @Composable fun flag(country: String): Painter?
+
+    /** Picture from the web (profile photo): null until it is there, or when it fails. */
+    @Composable fun remoteImage(url: String?): Painter?
+
+    /** Cloudflare Turnstile. Gives a token, null when it expired or failed. A token works once: change [round] to ask for another. */
+    @Composable fun Captcha(round: Int, modifier: Modifier, onToken: (String?) -> Unit)
+
+    /** Opens a page in a browser tab above the app. */
+    fun openPage(url: String)
+
+    /** Opens another app: mailto:, tel:, a store page. */
+    fun openApp(uri: String)
+    fun openMailApp()
+    fun copy(text: String, secret: Boolean = false)
+    fun share(text: String)
+    fun openFile(name: String, type: String, bytes: ByteArray)
+    fun shareFile(name: String, type: String, bytes: ByteArray)
+    fun saveFile(name: String, type: String, bytes: ByteArray, onDone: (Boolean) -> Unit)
+    fun pickFiles(types: List<String>, onPicked: (List<PickedFile>) -> Unit)
+
+    /** One photo, cropped square and reduced to 320 px. */
+    fun pickPhoto(camera: Boolean, onPicked: (PickedFile?) -> Unit)
+
+    fun unlockAvailable(): Boolean
+    fun unlock(title: String, subtitle: String, onResult: (UnlockResult) -> Unit)
+
+    fun notificationsAllowed(): Boolean
+    fun askNotifications(onResult: (Boolean) -> Unit)
+    fun openNotificationSettings()
+
+    fun signInWithGoogle(onResult: (OutsideSignIn) -> Unit)
+    fun startUpdate()
+
+    /** Name of a country in the language of the app. */
+    fun countryName(code: String): String
+
+    /** Country of the SIM card or of the phone's settings, lowercase ("cm"). */
+    fun phoneCountry(): String
+    fun online(): Boolean
+
+    /** "1.0.0". */
+    val version: String
+    val deviceName: String
+}
+
+val LocalPlatform = staticCompositionLocalOf<Platform> { error("No platform") }
+
+/** Parts of the window taken by the system bars and the keyboard. */
+data class WindowBars(val top: Dp = 0.dp, val bottom: Dp = 0.dp, val keyboard: Dp = 0.dp)
+
+val LocalBars = staticCompositionLocalOf { WindowBars() }
