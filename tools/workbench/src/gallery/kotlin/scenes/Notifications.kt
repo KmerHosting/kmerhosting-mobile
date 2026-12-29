@@ -19,7 +19,10 @@ private val events = listOf(
         metadata = body("serviceId" to "d", "renewsAt" to "2027-01-04T06:00:00Z", "daysRemaining" to 6, "autoRenew" to false),
     ),
     Event("2", "dashboard", message = "Restore my site from yesterday", occurredAt = "2026-12-29T08:20:00Z", type = "support_reply", actionUrl = "/?view=support-requests&ticket=$TICKET"),
-    Event("3", "dashboard", "New sign-in", "Chrome on Windows, Douala", "2026-12-29T06:12:00Z", type = "new_sign_in"),
+    Event(
+        "3", "dashboard", "New sign-in", occurredAt = "2026-12-29T06:12:00Z", type = "new_sign_in",
+        metadata = body("browser" to "Chrome", "device" to "Windows", "ip" to "203.0.113.7"),
+    ),
     Event("4", "lxc", occurredAt = "2026-12-11T06:20:00Z", readAt = "read", type = "service_renewal_succeeded", metadata = body("serviceId" to "v", "chargeMicros" to 4_990_000)),
     Event("5", "billing", occurredAt = "2026-12-09T08:20:00Z", readAt = "read", type = "camerpay_topup_completed", metadata = body("amountMicros" to 20_000_000)),
 )
