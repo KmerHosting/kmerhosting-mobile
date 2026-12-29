@@ -6,4 +6,5 @@ import Scene
 val registry: List<() -> List<Scene>> = listOf(
     ::authScenes, ::kitScenes,
     ::commonScenes,
+    ::supportScenes,
 )
