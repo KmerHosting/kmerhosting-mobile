@@ -772,5 +772,10 @@
  "Medium": "متوسط",
  "High": "زیاد",
  "Alerts can arrive late": "ممکن است هشدارها دیر برسند",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "این تلفن برای صرفه‌جویی در باتری برنامه‌ها را متوقف می‌کند. در تنظیمات برنامه، اجازه دهید در پس‌زمینه کار کند."
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "این تلفن برای صرفه‌جویی در باتری برنامه‌ها را متوقف می‌کند. در تنظیمات برنامه، اجازه دهید در پس‌زمینه کار کند.",
+ "Your account will be deleted on {0}": "حساب شما در {0} حذف می‌شود",
+ "Until then it works as usual, and you can cancel the request.": "تا آن زمان مانند همیشه کار می‌کند و می‌توانید درخواست را لغو کنید.",
+ "If a service is still active that day, nothing is deleted.": "اگر در آن روز هنوز سرویسی فعال باشد، چیزی حذف نمی‌شود.",
+ "Cancel the request": "لغو درخواست",
+ "Request deletion": "درخواست حذف"
 }

@@ -772,5 +772,10 @@
  "Medium": "Gemiddeld",
  "High": "Hoog",
  "Alerts can arrive late": "Meldingen kunnen laat aankomen",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Deze telefoon stopt apps om de batterij te sparen. Sta de app in de instellingen toe om op de achtergrond te werken."
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Deze telefoon stopt apps om de batterij te sparen. Sta de app in de instellingen toe om op de achtergrond te werken.",
+ "Your account will be deleted on {0}": "Uw account wordt verwijderd op {0}",
+ "Until then it works as usual, and you can cancel the request.": "Tot dan werkt het zoals gewoonlijk en kunt u het verzoek annuleren.",
+ "If a service is still active that day, nothing is deleted.": "Als er die dag nog een dienst actief is, wordt er niets verwijderd.",
+ "Cancel the request": "Verzoek annuleren",
+ "Request deletion": "Verwijdering aanvragen"
 }

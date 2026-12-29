@@ -141,7 +141,7 @@ class AccountAreaTest {
     @Test fun theDeletionIsNeverSentTwice() = runTest {
         // Nobody answered, but the account is gone.
         val gone = Server { path, _ -> if (path.endsWith("/account/delete")) null else 403 to """{"error":{"code":"account_unavailable","message":""}}""" }
-        assertFalse(DeletionApi(backend(gone)).delete())
+        assertEquals(DeletionResult.Done(false), DeletionApi(backend(gone)).delete())
         assertEquals(1, gone.calls.count { it.endsWith("/account/delete") })
         // Nobody answered, and the account is still there.
         val kept = Server { path, _ -> if (path.endsWith("/account/delete")) null else 200 to """{"exists":true,"eligible":true}""" }
@@ -149,11 +149,24 @@ class AccountAreaTest {
         assertEquals(1, kept.calls.count { it.endsWith("/account/delete") })
     }
 
+    @Test fun theDeletionOfANewAccountIsKeptAndTakenBack() = runTest {
+        var sent = ""
+        val server = Server { path, body -> if (path.endsWith("/account/delete")) sent = body; 200 to """{"deleted":false,"scheduled":true,"scheduledFor":"2027-02-18T06:00:00Z","emailSent":true}""" }
+        assertEquals(DeletionResult.Waiting, DeletionApi(backend(server)).delete())
+        assertEquals("""{"confirmation":"DELETE","schedule":true}""", sent)
+        DeletionApi(backend(server)).cancel()
+        assertTrue(server.calls.last().endsWith("/account/deletion/cancel"))
+        // Nobody answered, but the request is there.
+        val kept = Server { path, _ -> if (path.endsWith("/account/delete")) null else 200 to """{"exists":true,"accountAgeDays":9,"minimumAgeDays":60,"scheduledFor":"2027-02-18T06:00:00Z"}""" }
+        assertEquals(DeletionResult.Waiting, DeletionApi(backend(kept)).delete())
+        assertEquals(1, kept.calls.count { it.endsWith("/account/delete") })
+    }
+
     @Test fun aRefusedDeletionIsSaidAndNothingIsSentAgain() = runTest {
         var sent = ""
         val server = Server { _, body -> sent = body; 400 to """{"error":{"code":"account_deletion_confirmation_mismatch","message":"No"}}""" }
         assertEquals(400, assertFailsWith<ApiError> { DeletionApi(backend(server)).delete() }.status)
-        assertEquals("""{"confirmation":"DELETE"}""", sent)
+        assertEquals("""{"confirmation":"DELETE","schedule":true}""", sent)
         assertEquals(1, server.calls.size)
     }
 

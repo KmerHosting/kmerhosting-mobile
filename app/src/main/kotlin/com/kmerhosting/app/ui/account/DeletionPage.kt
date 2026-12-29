@@ -22,6 +22,7 @@ import com.kmerhosting.app.ui.nav.Tab
 import com.kmerhosting.app.ui.nav.VpsRoute
 import com.kmerhosting.shared.account.AlertChoices
 import com.kmerhosting.shared.account.DeletionApi
+import com.kmerhosting.shared.account.DeletionResult
 import com.kmerhosting.shared.account.DeletionStatus
 import com.kmerhosting.shared.account.Service
 import com.kmerhosting.shared.net.ApiError
@@ -59,10 +60,17 @@ internal fun DeletionPage() {
         // Goes on without this screen: the account must not be deleted on the server and still open here.
         background.launch {
             try {
-                val sent = api.delete()
-                session?.let { AlertChoices(kmer.prefs, it.userId).forget() }
-                kmer.store.clear()
-                nav.openIn(Tab.Account, DeletedRoute(session?.email?.takeIf { sent }))
+                when (val done = api.delete()) {
+                    is DeletionResult.Done -> {
+                        session?.let { AlertChoices(kmer.prefs, it.userId).forget() }
+                        kmer.store.clear()
+                        nav.openIn(Tab.Account, DeletedRoute(session?.email?.takeIf { done.emailSent }))
+                    }
+                    DeletionResult.Waiting -> {
+                        status = api.status()
+                        word = null
+                    }
+                }
             } catch (error: ApiError) {
                 word = null
                 trouble = if (error.offline) DeletionTrouble.NoAnswer else DeletionTrouble.Refused
@@ -77,21 +85,39 @@ internal fun DeletionPage() {
         }
     }
 
+    fun cancel() = gate.run {
+        busy = true
+        background.launch {
+            try {
+                api.cancel()
+                status = api.status()
+            } catch (error: ApiError) {
+                trouble = if (error.offline) DeletionTrouble.NoAnswer else DeletionTrouble.Refused
+            } finally {
+                busy = false
+            }
+        }
+    }
+
     val known = state.data?.summary?.credit?.balanceMicros?.takeIf { state.open == null } ?: 0
     DeletionScreen(
-        DeletionView(status?.creditMicros ?: known, status?.services.orEmpty(), status?.takeIf { it.tooNew }?.wait(), trouble, status?.eligible == true),
+        DeletionView(
+            status?.creditMicros ?: known, status?.services.orEmpty(), status?.takeIf { it.tooNew }?.wait(), trouble,
+            canContinue = status?.let { it.eligible || (it.tooNew && it.exists) } == true, busy = busy,
+        ),
         onContinue = { trouble = null; word = "" },
         onService = { nav.openService(it, state.data.takeIf { state.open == null }) },
+        onCancel = { trouble = null; cancel() },
         onRetry = { trouble = null; round++ },
         onSupport = { nav.contactSupport() },
     ) {
-        word?.let { typed -> DeletionSheet(typed, busy, { word = it }, ::delete, { word = null }) }
+        word?.let { typed -> DeletionSheet(typed, busy, { word = it }, ::delete, { word = null }, wait = status?.takeIf { it.tooNew }?.wait()) }
         OfflineWindow(gate)
     }
 }
 
 @Composable
-private fun DeletionStatus.wait() = DeletionWait(minimumAgeDays, formats.millis(createdAt), formats.millis(eligibleAt))
+private fun DeletionStatus.wait() = DeletionWait(minimumAgeDays, formats.millis(createdAt), formats.millis(scheduledFor ?: eligibleAt), asked = scheduledFor != null)
 
 /** Opens the service that prevents the deletion; the list of services when the app does not know it. */
 private fun Navigator.openService(blocker: DeletionStatus.Blocker, data: AccountData?) {

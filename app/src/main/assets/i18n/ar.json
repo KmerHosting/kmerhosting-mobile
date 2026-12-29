@@ -772,5 +772,10 @@
  "Medium": "متوسطة",
  "High": "عالية",
  "Alerts can arrive late": "قد تصل التنبيهات متأخرة",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "يوقف هذا الهاتف التطبيقات لتوفير البطارية. في إعدادات التطبيق، اسمح له بالعمل في الخلفية."
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "يوقف هذا الهاتف التطبيقات لتوفير البطارية. في إعدادات التطبيق، اسمح له بالعمل في الخلفية.",
+ "Your account will be deleted on {0}": "سيُحذف حسابك في {0}",
+ "Until then it works as usual, and you can cancel the request.": "حتى ذلك الحين يعمل كالمعتاد، ويمكنك إلغاء الطلب.",
+ "If a service is still active that day, nothing is deleted.": "إذا كانت هناك خدمة لا تزال نشطة في ذلك اليوم، فلن يُحذف أي شيء.",
+ "Cancel the request": "إلغاء الطلب",
+ "Request deletion": "طلب الحذف"
 }

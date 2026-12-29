@@ -21,6 +21,8 @@ data class DeletionStatus(
     val createdAt: String? = null,
     /** When the account is old enough. */
     val eligibleAt: String? = null,
+    /** The deletion was asked before the account was old enough, and happens then. */
+    val scheduledFor: String? = null,
     val creditMicros: Long = 0,
     val blockers: List<Blocker> = emptyList(),
 ) {
@@ -37,26 +39,41 @@ data class DeletionStatus(
     val services: List<Blocker> get() = blockers.distinctBy { it.kind to it.title.lowercase() }
 }
 
+sealed interface DeletionResult {
+    /** The account is gone. [emailSent]: a confirmation left. */
+    data class Done(val emailSent: Boolean) : DeletionResult
+
+    /** The account is younger than the rule: it goes on the day the status gives. */
+    data object Waiting : DeletionResult
+}
+
 class DeletionApi(private val backend: Backend) {
 
     suspend fun status(): DeletionStatus =
         json.read(DeletionStatus.serializer(), backend.call(CORE, "/account/deletion/status", repeat = Repeat.Read, personal = true))
 
     /**
-     * Deletes the account of the signed-in person. True when the confirmation email left.
+     * Deletes the account of the signed-in person, or keeps the request until the account is old enough.
      * Never sent twice: without an answer, the status says whether it is done.
      */
-    suspend fun delete(): Boolean = try {
-        backend.call(CORE, "/account/delete", body("confirmation" to WORD), Repeat.Never, personal = true, timeoutMillis = 60_000).bool("emailSent")
+    suspend fun delete(): DeletionResult = try {
+        val answer = backend.call(CORE, "/account/delete", body("confirmation" to WORD, "schedule" to true), Repeat.Never, personal = true, timeoutMillis = 60_000)
+        if (answer.bool("scheduled")) DeletionResult.Waiting else DeletionResult.Done(answer.bool("emailSent"))
     } catch (error: ApiError) {
-        if (!error.offline || !gone()) throw error
-        false
+        if (!error.offline) throw error
+        after() ?: throw error
     }
 
-    private suspend fun gone(): Boolean = try {
-        !status().exists
+    /** The account stays. Safe to send again. */
+    suspend fun cancel() {
+        backend.call(CORE, "/account/deletion/cancel", repeat = Repeat.Write, personal = true)
+    }
+
+    private suspend fun after(): DeletionResult? = try {
+        val now = status()
+        if (!now.exists) DeletionResult.Done(false) else if (now.scheduledFor != null) DeletionResult.Waiting else null
     } catch (error: ApiError) {
-        error.sessionEnded || error.code == "account_unavailable"
+        if (error.sessionEnded || error.code == "account_unavailable") DeletionResult.Done(false) else null
     }
 
     companion object {

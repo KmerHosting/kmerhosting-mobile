@@ -772,5 +772,10 @@
  "Medium": "中",
  "High": "高",
  "Alerts can arrive late": "通知可能会延迟送达",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "此手机会停止应用以节省电量。请在应用设置中允许其在后台运行。"
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "此手机会停止应用以节省电量。请在应用设置中允许其在后台运行。",
+ "Your account will be deleted on {0}": "您的账户将于{0}删除",
+ "Until then it works as usual, and you can cancel the request.": "在此之前账户可照常使用，您也可以取消请求。",
+ "If a service is still active that day, nothing is deleted.": "如果当天仍有服务处于活动状态，则不会删除任何内容。",
+ "Cancel the request": "取消请求",
+ "Request deletion": "请求删除"
 }

@@ -772,5 +772,10 @@
  "Medium": "Orta",
  "High": "Yüksek",
  "Alerts can arrive late": "Bildirimler geç gelebilir",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Bu telefon, pilden tasarruf etmek için uygulamaları durdurur. Uygulamanın ayarlarında arka planda çalışmasına izin verin."
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Bu telefon, pilden tasarruf etmek için uygulamaları durdurur. Uygulamanın ayarlarında arka planda çalışmasına izin verin.",
+ "Your account will be deleted on {0}": "Hesabınızın silineceği tarih: {0}",
+ "Until then it works as usual, and you can cancel the request.": "O güne kadar her zamanki gibi çalışır ve talebi iptal edebilirsiniz.",
+ "If a service is still active that day, nothing is deleted.": "O gün hâlâ etkin bir hizmet varsa hiçbir şey silinmez.",
+ "Cancel the request": "Talebi iptal et",
+ "Request deletion": "Silme talebinde bulun"
 }

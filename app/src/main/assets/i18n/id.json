@@ -772,5 +772,10 @@
  "Medium": "Sedang",
  "High": "Tinggi",
  "Alerts can arrive late": "Notifikasi bisa terlambat tiba",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Ponsel ini menghentikan aplikasi untuk menghemat baterai. Di setelan aplikasi, izinkan aplikasi berjalan di latar belakang."
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Ponsel ini menghentikan aplikasi untuk menghemat baterai. Di setelan aplikasi, izinkan aplikasi berjalan di latar belakang.",
+ "Your account will be deleted on {0}": "Akun Anda akan dihapus pada {0}",
+ "Until then it works as usual, and you can cancel the request.": "Sampai saat itu akun berfungsi seperti biasa dan Anda dapat membatalkan permintaan.",
+ "If a service is still active that day, nothing is deleted.": "Jika masih ada layanan aktif pada hari itu, tidak ada yang dihapus.",
+ "Cancel the request": "Batalkan permintaan",
+ "Request deletion": "Minta penghapusan"
 }

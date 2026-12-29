@@ -772,5 +772,10 @@
  "Medium": "Средний",
  "High": "Высокий",
  "Alerts can arrive late": "Уведомления могут приходить с опозданием",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Этот телефон останавливает приложения, чтобы экономить заряд. В настройках приложения разрешите ему работать в фоновом режиме."
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Этот телефон останавливает приложения, чтобы экономить заряд. В настройках приложения разрешите ему работать в фоновом режиме.",
+ "Your account will be deleted on {0}": "Ваш аккаунт будет удалён: {0}",
+ "Until then it works as usual, and you can cancel the request.": "До этого дня он работает как обычно, и вы можете отменить запрос.",
+ "If a service is still active that day, nothing is deleted.": "Если в этот день какая-либо услуга ещё активна, ничего не удаляется.",
+ "Cancel the request": "Отменить запрос",
+ "Request deletion": "Запросить удаление"
 }

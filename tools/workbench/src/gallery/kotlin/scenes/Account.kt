@@ -75,4 +75,11 @@ fun accountScenes() = listOf(
     Scene("12.27", "fr") { PreferencesScreen(true, standard, emails, late = true) },
     Scene("12.25") { DeletionScreen(rules.copy(wait = wait)) },
     Scene("12.26", "fr") { DeletionScreen(DeletionView(services = blocked.take(1), wait = wait)) },
+    // The request is made, and waits for the 60th day.
+    Scene("12.27") { DeletionScreen(rules.copy(wait = wait)) { DeletionSheet("DELETE", false, {}, {}, {}, wait = wait) } },
+    Scene("12.28") { DeletionScreen(rules.copy(wait = wait.copy(asked = true))) },
+    Scene("12.25f", "fr") { DeletionScreen(rules.copy(wait = wait)) },
+    Scene("12.27f", "fr") { DeletionScreen(rules.copy(wait = wait)) { DeletionSheet("DELETE", false, {}, {}, {}, wait = wait) } },
+    Scene("12.28f", "fr") { DeletionScreen(rules.copy(wait = wait.copy(asked = true))) },
+    Scene("12.29") { DeletionScreen(DeletionView(services = blocked.take(1), wait = wait.copy(asked = true))) },
 )

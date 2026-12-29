@@ -772,5 +772,10 @@
  "Medium": "中",
  "High": "高",
  "Alerts can arrive late": "通知が遅れて届くことがあります",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "この端末は電池を節約するためにアプリを停止します。アプリの設定で、バックグラウンドでの動作を許可してください。"
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "この端末は電池を節約するためにアプリを停止します。アプリの設定で、バックグラウンドでの動作を許可してください。",
+ "Your account will be deleted on {0}": "アカウントは{0}に削除されます",
+ "Until then it works as usual, and you can cancel the request.": "それまでは通常どおり使用でき、リクエストを取り消すこともできます。",
+ "If a service is still active that day, nothing is deleted.": "その日に有効なサービスが残っている場合、何も削除されません。",
+ "Cancel the request": "リクエストを取り消す",
+ "Request deletion": "削除をリクエスト"
 }

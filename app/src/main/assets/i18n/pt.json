@@ -772,5 +772,10 @@
  "Medium": "Média",
  "High": "Alta",
  "Alerts can arrive late": "Os alertas podem chegar tarde",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Este telemóvel para as aplicações para poupar bateria. Nas definições da aplicação, permita que funcione em segundo plano."
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "Este telemóvel para as aplicações para poupar bateria. Nas definições da aplicação, permita que funcione em segundo plano.",
+ "Your account will be deleted on {0}": "A sua conta será eliminada em {0}",
+ "Until then it works as usual, and you can cancel the request.": "Até lá, funciona normalmente e pode cancelar o pedido.",
+ "If a service is still active that day, nothing is deleted.": "Se um serviço ainda estiver ativo nesse dia, nada é eliminado.",
+ "Cancel the request": "Cancelar o pedido",
+ "Request deletion": "Pedir a eliminação"
 }

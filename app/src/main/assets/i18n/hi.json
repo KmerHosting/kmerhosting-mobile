@@ -772,5 +772,10 @@
  "Medium": "मध्यम",
  "High": "उच्च",
  "Alerts can arrive late": "सूचनाएँ देर से आ सकती हैं",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "यह फ़ोन बैटरी बचाने के लिए ऐप्स बंद कर देता है। ऐप की सेटिंग में इसे बैकग्राउंड में चलने की अनुमति दें।"
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "यह फ़ोन बैटरी बचाने के लिए ऐप्स बंद कर देता है। ऐप की सेटिंग में इसे बैकग्राउंड में चलने की अनुमति दें।",
+ "Your account will be deleted on {0}": "आपका खाता {0} को हटा दिया जाएगा",
+ "Until then it works as usual, and you can cancel the request.": "तब तक यह हमेशा की तरह काम करता है और आप अनुरोध रद्द कर सकते हैं।",
+ "If a service is still active that day, nothing is deleted.": "अगर उस दिन कोई सेवा अभी भी सक्रिय है, तो कुछ भी नहीं हटाया जाता।",
+ "Cancel the request": "अनुरोध रद्द करें",
+ "Request deletion": "हटाने का अनुरोध करें"
 }

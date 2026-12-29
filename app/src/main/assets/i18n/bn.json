@@ -772,5 +772,10 @@
  "Medium": "মাঝারি",
  "High": "উচ্চ",
  "Alerts can arrive late": "বিজ্ঞপ্তি দেরিতে আসতে পারে",
- "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "এই ফোন ব্যাটারি বাঁচাতে অ্যাপ বন্ধ করে দেয়। অ্যাপের সেটিংসে এটিকে ব্যাকগ্রাউন্ডে চলার অনুমতি দিন।"
+ "This phone stops apps to save its battery. In the settings of the app, allow it to run in the background.": "এই ফোন ব্যাটারি বাঁচাতে অ্যাপ বন্ধ করে দেয়। অ্যাপের সেটিংসে এটিকে ব্যাকগ্রাউন্ডে চলার অনুমতি দিন।",
+ "Your account will be deleted on {0}": "আপনার অ্যাকাউন্ট {0} তারিখে মুছে ফেলা হবে",
+ "Until then it works as usual, and you can cancel the request.": "ততদিন এটি আগের মতোই কাজ করবে এবং আপনি অনুরোধ বাতিল করতে পারবেন।",
+ "If a service is still active that day, nothing is deleted.": "সেদিন কোনো পরিষেবা সক্রিয় থাকলে কিছুই মুছে ফেলা হয় না।",
+ "Cancel the request": "অনুরোধ বাতিল করুন",
+ "Request deletion": "মুছে ফেলার অনুরোধ করুন"
 }
