@@ -38,6 +38,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -47,7 +49,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kmerhosting.app.ui.i18n.t
@@ -136,7 +140,11 @@ fun Field(
     val border = when { error != null -> kh.err; focus -> kh.link; else -> kh.field }
     val shape = RoundedCornerShape(12.dp)
     val area = lines > 1
-    val style = textStyle(if (mono) 13 else 15, if (area) 22 else 21, color = kh.t1, mono = mono)
+    // Phone numbers and technical values read from left to right, and still start on the side of the language.
+    val leftToRight = mono || entry == Entry.Phone
+    val side = if (leftToRight && LocalLayoutDirection.current == LayoutDirection.Rtl) TextAlign.End else TextAlign.Start
+    val style = textStyle(if (mono) 13 else 15, if (area) 22 else 21, color = kh.t1, align = side, mono = mono)
+        .let { if (leftToRight) it.copy(textDirection = TextDirection.Ltr) else it }
         .let { if (secret && !visible) it.copy(letterSpacing = 3.sp) else it }
     Column(modifier.fillMaxWidth()) {
         if (label != null) {
@@ -175,7 +183,7 @@ fun Field(
                 ) {
                     prefix?.invoke()
                     Box(Modifier.weight(1f)) {
-                        if (value.isEmpty()) Txt(placeholder, size = if (mono) 13 else 15, line = if (area) 22 else 21, color = kh.t3, maxLines = if (area) 4 else 1)
+                        if (value.isEmpty()) Txt(placeholder, size = if (mono) 13 else 15, line = if (area) 22 else 21, color = kh.t3, maxLines = if (area) 4 else 1, mono = mono)
                         inner()
                     }
                     suffix?.invoke()
@@ -225,11 +233,16 @@ fun Picker(value: String, modifier: Modifier = Modifier, label: String? = null, 
 }
 
 @Composable
-fun SearchField(value: String, placeholder: String, modifier: Modifier = Modifier, focused: Boolean = false, background: Color = kh.bg, onChange: (String) -> Unit) = Field(
-    value, onChange, modifier, placeholder = placeholder, entry = Entry.Search, action = ImeAction.Search, focused = focused, background = background,
-    prefix = { Icon(Carbon.Search, 20.dp, kh.t2) },
-    suffix = if (value.isEmpty()) null else ({ Box(Modifier.size(20.dp).tap(shape = CircleShape) { onChange("") }) { Icon(Carbon.Close, 20.dp, kh.t2, label = t("Clear search")) } }),
-)
+fun SearchField(value: String, placeholder: String, modifier: Modifier = Modifier, focused: Boolean = false, background: Color = kh.bg, onChange: (String) -> Unit) {
+    val focus = LocalFocusManager.current
+    Field(
+        value, onChange, modifier, placeholder = placeholder, entry = Entry.Search, focused = focused, background = background,
+        // The results are already there: the key only closes the keyboard.
+        action = ImeAction.Search, onAction = { focus.clearFocus() },
+        prefix = { Icon(Carbon.Search, 20.dp, kh.t2) },
+        suffix = if (value.isEmpty()) null else ({ Box(Modifier.size(20.dp).tap(shape = CircleShape) { onChange("") }) { Icon(Carbon.Close, 20.dp, kh.t2, label = t("Clear search")) } }),
+    )
+}
 
 /** On or off, at once. */
 @Composable

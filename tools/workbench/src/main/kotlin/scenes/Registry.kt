@@ -5,4 +5,6 @@ import Scene
 /** One line per area. */
 val registry: List<() -> List<Scene>> = listOf(
     ::openingScenes, ::authScenes, ::kitScenes,
+    ::authScenes, ::kitScenes,
+    ::authMoreScenes,
 )
