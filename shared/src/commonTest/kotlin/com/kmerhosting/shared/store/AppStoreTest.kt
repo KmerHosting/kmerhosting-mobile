@@ -68,6 +68,27 @@ class AppStoreTest {
     }
 
     @Test
+    fun theNextScreenGoesOnWhenTheFirstOneCloses() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val phone = Phone { request ->
+            if ("summary" !in request.url || "renewals" in request.url) "{}" else { gate.await(); summary("Mine") }
+        }
+        val first = launch { phone.store.refresh() }
+        runCurrent()
+        val second = launch { phone.store.refresh() }
+        runCurrent()
+        first.cancel()
+        gate.complete(Unit)
+        second.join()
+        assertEquals("Mine", phone.store.state.value.data?.summary?.profile?.firstName)
+        // A refresh that waited for another one does not ask again.
+        val calls = phone.calls.size
+        val both = List(2) { launch { phone.store.refresh() } }
+        both.forEach { it.join() }
+        assertEquals(calls + 3, phone.calls.size)
+    }
+
+    @Test
     fun lostAccessReturnsToOnesOwnAccount() = runTest {
         val phone = Phone { request ->
             if (request.owner != null) """{"error":{"code":"member_access_ended","message":"No"}}"""

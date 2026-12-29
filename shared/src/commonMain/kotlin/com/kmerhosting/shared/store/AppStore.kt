@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 
@@ -65,6 +66,7 @@ class AppStore(private val api: AccountApi, private val backend: Backend, privat
     /** Changes with the account: an answer that arrives after a change is thrown away. */
     private var turn = 0
     private var again = false
+    private var finished = 0
 
     private fun cacheName(account: TeamAccount?) = "account-${account?.id ?: "own"}"
 
@@ -75,26 +77,32 @@ class AppStore(private val api: AccountApi, private val backend: Backend, privat
         _state.update { it.copy(data = data) }
     }
 
-    /** Reads everything again. Two refreshes at the same time make one, unless another account was opened meanwhile. */
+    /**
+     * Reads everything again. Two refreshes at the same time make one, unless another account was opened meanwhile
+     * or the first one was given up with its screen.
+     */
     suspend fun refresh() {
-        if (!refreshing.tryLock()) return
-        try {
-            do {
-                again = false
-                _state.update { it.copy(loading = true) }
-                val started = turn
-                try {
-                    val data = read()
-                    if (turn == started) accept(data)
-                } catch (error: ApiError) {
-                    if (turn == started) refuse(error)
-                } catch (_: SerializationException) {
-                    if (turn == started) refuse(ApiError("unreadable_answer", status = 200))
-                }
-            } while (again)
-        } finally {
-            _state.update { it.copy(loading = false) }
-            refreshing.unlock()
+        val seen = finished
+        refreshing.withLock {
+            if (finished != seen && !again) return
+            try {
+                do {
+                    again = false
+                    _state.update { it.copy(loading = true) }
+                    val started = turn
+                    try {
+                        val data = read()
+                        if (turn == started) accept(data)
+                    } catch (error: ApiError) {
+                        if (turn == started) refuse(error)
+                    } catch (_: SerializationException) {
+                        if (turn == started) refuse(ApiError("unreadable_answer", status = 200))
+                    }
+                } while (again)
+                finished++
+            } finally {
+                _state.update { it.copy(loading = false) }
+            }
         }
     }
 
