@@ -63,6 +63,8 @@ class Backend(
             val answer = sendWithRepeat(request, repeat)
             if (answer.status in 200..299) return answer
             val error = ApiError.of(answer.status, answer.text)
+            // A refusal of the product behind the call (hosting, email) says nothing about the customer's session.
+            if (error.code == PRODUCT_REFUSAL) throw error
             // The token may just be too old: one new token, one more try, then the session is over.
             if (error.status == 401 && !refreshed) {
                 refreshed = true
@@ -113,5 +115,9 @@ class Backend(
         val answer = attempt(request) ?: throw ApiError(ApiError.NO_ANSWER)
         if (answer.status !in 200..299) throw ApiError.of(answer.status, answer.text)
         return answer.text
+    }
+
+    private companion object {
+        const val PRODUCT_REFUSAL = "product_request_failed"
     }
 }

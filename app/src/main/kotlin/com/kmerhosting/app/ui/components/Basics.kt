@@ -191,7 +191,9 @@ fun Meter(part: Float, modifier: Modifier = Modifier, color: Color = kh.link) {
     val track = kh.track
     Canvas(modifier.fillMaxWidth().height(4.dp).clip(CircleShape)) {
         drawRect(track)
-        drawRoundRect(color, size = Size(size.width * part.coerceIn(0f, 1f), size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
+        val width = size.width * part.coerceIn(0f, 1f)
+        val start = if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f
+        drawRoundRect(color, Offset(start, 0f), Size(width, size.height), androidx.compose.ui.geometry.CornerRadius(size.height / 2))
     }
 }
 
