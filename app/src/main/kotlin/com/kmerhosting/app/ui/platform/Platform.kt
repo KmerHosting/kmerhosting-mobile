@@ -52,6 +52,14 @@ interface Platform {
     fun openApp(uri: String)
     fun openMailApp()
     fun copy(text: String, secret: Boolean = false)
+    /** Text copied in any app, or null. */
+    fun paste(): String?
+
+    /** While it is on the screen, Android refuses screenshots and hides the app among the recent ones. */
+    @Composable fun NoCapture()
+
+    /** White icons in the status bar while a dark page is open in the light theme. */
+    @Composable fun DarkBars()
     fun share(text: String)
     fun openFile(name: String, type: String, bytes: ByteArray)
     fun shareFile(name: String, type: String, bytes: ByteArray)

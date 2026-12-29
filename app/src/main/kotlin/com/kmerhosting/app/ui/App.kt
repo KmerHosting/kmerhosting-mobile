@@ -16,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -24,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.kmerhosting.app.ui.account.AccountGraph
 import com.kmerhosting.app.ui.auth.AuthGate
 import com.kmerhosting.app.ui.billing.BillingGraph
+import com.kmerhosting.app.ui.common.CommonWindows
 import com.kmerhosting.app.ui.components.ToastHost
 import com.kmerhosting.app.ui.components.Toasts
 import com.kmerhosting.app.ui.domains.DomainGraph
@@ -45,6 +47,7 @@ import com.kmerhosting.app.ui.nav.ServicesRoute
 import com.kmerhosting.app.ui.nav.SupportRoute
 import com.kmerhosting.app.ui.nav.Tab
 import com.kmerhosting.app.ui.nav.VpsRoute
+import com.kmerhosting.app.ui.notifications.LiveUpdates
 import com.kmerhosting.app.ui.notifications.NotificationsGraph
 import com.kmerhosting.app.ui.platform.LocalBars
 import com.kmerhosting.app.ui.services.ServicesGraph
@@ -82,14 +85,17 @@ fun KmerApp(kmer: Kmer, nav: Navigator, dark: Boolean, fonts: KhFonts) = KhSurfa
     val toasts = remember { Toasts() }
     CompositionLocalProvider(LocalKmer provides kmer, LocalNavigator provides nav, LocalToasts provides toasts) {
         AuthGate {
+            LiveUpdates()
+            val saved = rememberSaveableStateHolder()
             AnimatedContent(
                 nav.current,
                 transitionSpec = {
                     val side = if (nav.forward) 1 else -1
                     (fadeIn(tween(200)) + slideInHorizontally(tween(220)) { side * it / 12 }) togetherWith (fadeOut(tween(120)) + slideOutHorizontally(tween(220)) { -side * it / 24 })
                 },
-            ) { Screen(it) }
+            ) { route -> saved.SaveableStateProvider(route.toString()) { Screen(route) } }
         }
+        CommonWindows()
         val bars = LocalBars.current
         ToastHost(toasts, maxOf(bars.bottom + 80.dp, bars.keyboard + 16.dp))
     }

@@ -2,7 +2,8 @@ name: Android
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -15,6 +16,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: ${{ startsWith(github.ref, 'refs/tags/v') && 'write' || 'read' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
@@ -50,6 +53,13 @@ jobs:
       - name: Build only
         if: github.event_name != 'push'
         run: ./gradlew :app:assembleDebug --stacktrace
+
+      # A tag publishes the version on the releases page, to install it on a phone.
+      - name: Publish the trial version
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.apk --prerelease --title "KmerHosting ${GITHUB_REF_NAME#v}" --notes "Trial version for Android 8 or later. Not for daily use yet."
 
       - uses: actions/upload-artifact@v6
         if: github.event_name == 'push'

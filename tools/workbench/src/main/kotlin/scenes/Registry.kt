@@ -4,17 +4,10 @@ import Scene
 
 /** One line per area. */
 val registry: List<() -> List<Scene>> = listOf(
-    ::openingScenes, ::authScenes, ::kitScenes,
-    ::authScenes, ::kitScenes,
-    ::authMoreScenes,
+    ::openingScenes, ::authScenes, ::authMoreScenes,
     ::homeScenes, ::servicesScenes,
-    ::commonScenes,
-    ::billingScenes,
-    ::accountScenes,
-    ::commonScenes,
-    ::supportScenes, ::notificationsScenes,
-    ::hostingScenes, ::emailScenes,
-    ::domainScenes,
-    ::vpsScenes,
     ::vpsScenes, ::vpsMoreScenes,
+    ::hostingScenes, ::domainScenes, ::emailScenes,
+    ::billingScenes, ::supportScenes, ::notificationsScenes,
+    ::accountScenes, ::commonScenes,
 )

@@ -13,8 +13,11 @@ import android.os.Build
 import android.os.PersistableBundle
 import android.provider.Settings
 import android.telephony.TelephonyManager
+import android.view.WindowManager
+import androidx.browser.customtabs.CustomTabsClient
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -25,6 +28,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -35,13 +39,24 @@ import com.kmerhosting.app.ui.platform.OutsideSignIn
 import com.kmerhosting.app.ui.platform.PickedFile
 import com.kmerhosting.app.ui.platform.Platform
 import com.kmerhosting.app.ui.platform.UnlockResult
+import com.kmerhosting.app.ui.theme.kh
+import com.kmerhosting.shared.JvmCrypto
 import com.kmerhosting.shared.auth.Prefs
 import java.util.Locale
 
 /** The screens' requests, answered by Android. */
 class AndroidPlatform(private val activity: FragmentActivity, private val prefs: Prefs) : Platform {
+    private val google = GoogleSignIn(activity, JvmCrypto)
+    private lateinit var notifications: NotificationPermission
+    private lateinit var files: Files
+    private lateinit var photos: Photos
+
     /** Called once, before the first screen: Android wants its windows declared early. */
-    fun register() = Unit
+    fun register() {
+        notifications = NotificationPermission(activity)
+        files = Files(activity)
+        photos = Photos(activity)
+    }
 
     @Composable override fun image(name: String): Painter = painterResource(
         when (name) {
@@ -56,9 +71,9 @@ class AndroidPlatform(private val activity: FragmentActivity, private val prefs:
         runCatching { activity.assets.open("flags/$country.webp").use { BitmapPainter(BitmapFactory.decodeStream(it).asImageBitmap()) } }.getOrNull()
     }
 
-    @Composable override fun remoteImage(url: String?): Painter? = null
+    @Composable override fun remoteImage(url: String?): Painter? = rememberRemoteImage(url)
 
-    @Composable override fun Captcha(round: Int, modifier: Modifier, onToken: (String?) -> Unit) = Unit
+    @Composable override fun Captcha(round: Int, modifier: Modifier, onToken: (String?) -> Unit) = CaptchaView(round, modifier, kh.dark, I18n.language.code, onToken)
 
     @Composable override fun isOnline(): Boolean {
         val online by produceState(online()) {
@@ -89,7 +104,12 @@ class AndroidPlatform(private val activity: FragmentActivity, private val prefs:
         activity.applyLanguage(code)
     }
 
-    override fun openPage(url: String) = quietly { CustomTabsIntent.Builder().setShowTitle(true).build().launchUrl(activity, url.toUri()) }
+    override fun openPage(url: String) = quietly {
+        val tab = CustomTabsIntent.Builder().setShowTitle(true).build()
+        // The browser by its name: a KmerHosting address must not come back to this app.
+        CustomTabsClient.getPackageName(activity, null)?.let(tab.intent::setPackage)
+        tab.launchUrl(activity, url.toUri())
+    }
     override fun openApp(uri: String) = quietly { activity.startActivity(Intent(Intent.ACTION_VIEW, uri.toUri())) }
     override fun openMailApp() = quietly { activity.startActivity(Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_EMAIL).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 
@@ -99,22 +119,38 @@ class AndroidPlatform(private val activity: FragmentActivity, private val prefs:
         activity.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
     }
 
+    override fun paste(): String? = activity.getSystemService(ClipboardManager::class.java).primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(activity)?.toString()
+
+    @Composable override fun NoCapture() = DisposableEffect(Unit) {
+        activity.window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose { activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+    }
+
+    @Composable override fun DarkBars() {
+        val light = !kh.dark
+        DisposableEffect(light) {
+            val bars = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+            bars.isAppearanceLightStatusBars = false
+            onDispose { bars.isAppearanceLightStatusBars = light }
+        }
+    }
+
     override fun share(text: String) = quietly { activity.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null)) }
-    override fun openFile(name: String, type: String, bytes: ByteArray) = Unit
-    override fun shareFile(name: String, type: String, bytes: ByteArray) = Unit
-    override fun saveFile(name: String, type: String, bytes: ByteArray, onDone: (Boolean) -> Unit) = Unit
-    override fun pickFiles(types: List<String>, onPicked: (List<PickedFile>) -> Unit) = Unit
-    override fun pickPhoto(camera: Boolean, onPicked: (PickedFile?) -> Unit) = Unit
-    override fun unlockAvailable() = false
-    override fun unlock(title: String, subtitle: String, onResult: (UnlockResult) -> Unit) = Unit
+    override fun openFile(name: String, type: String, bytes: ByteArray) = files.open(name, type, bytes)
+    override fun shareFile(name: String, type: String, bytes: ByteArray) = files.share(name, type, bytes)
+    override fun saveFile(name: String, type: String, bytes: ByteArray, onDone: (Boolean) -> Unit) = files.save(name, type, bytes, onDone)
+    override fun pickFiles(types: List<String>, onPicked: (List<PickedFile>) -> Unit) = files.pick(types, onPicked)
+    override fun pickPhoto(camera: Boolean, onPicked: (PickedFile?) -> Unit) = photos.pick(camera, onPicked)
+    override fun unlockAvailable() = unlockAvailable(activity)
+    override fun unlock(title: String, subtitle: String, onResult: (UnlockResult) -> Unit) = unlock(activity, title, subtitle, onResult)
 
     override fun notificationsAllowed() = NotificationManagerCompat.from(activity).areNotificationsEnabled()
-    override fun askNotifications(onResult: (Boolean) -> Unit) = Unit
+    override fun askNotifications(onResult: (Boolean) -> Unit) = notifications.ask(onResult)
     override fun openNotificationSettings() = quietly {
         activity.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName))
     }
 
-    override fun signInWithGoogle(onResult: (OutsideSignIn) -> Unit) = onResult(OutsideSignIn.Failed)
+    override fun signInWithGoogle(onResult: (OutsideSignIn) -> Unit) = google.ask(onResult)
     override fun startUpdate() = openApp("market://details?id=${activity.packageName}")
 
     override fun countryName(code: String): String = Locale.Builder().setRegion(code.uppercase()).build().getDisplayCountry(Locale.forLanguageTag(I18n.translator.language))

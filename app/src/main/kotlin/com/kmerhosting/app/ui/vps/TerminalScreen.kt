@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.kmerhosting.app.ui.components.Icon
 import com.kmerhosting.app.ui.components.IconButton
 import com.kmerhosting.app.ui.components.Item
+import com.kmerhosting.app.ui.components.Line
 import com.kmerhosting.app.ui.components.Kind
 import com.kmerhosting.app.ui.components.Modal
 import com.kmerhosting.app.ui.components.ModalButton
@@ -133,6 +134,8 @@ fun BoxScope.TerminalPaste(lines: List<String>, onPaste: () -> Unit = {}, onClos
 }
 
 @Composable
-fun BoxScope.TerminalMenu(name: String, onReconnect: () -> Unit, onClose: () -> Unit) = Sheet(name, onClose) {
+fun BoxScope.TerminalMenu(name: String, onPaste: () -> Unit, onReconnect: () -> Unit, onClose: () -> Unit) = Sheet(name, onClose) {
+    Item(t("Paste"), icon = Carbon.Document, inset = 0.dp, minHeight = 56.dp, onClick = onPaste)
+    Line()
     Item(t("Reconnect"), icon = Carbon.Restart, inset = 0.dp, minHeight = 56.dp, onClick = onReconnect)
 }

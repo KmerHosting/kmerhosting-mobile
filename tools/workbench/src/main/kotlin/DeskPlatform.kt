@@ -45,6 +45,9 @@ class DeskPlatform(private val res: File) : Platform {
     override fun openApp(uri: String) = Unit
     override fun openMailApp() = Unit
     override fun copy(text: String, secret: Boolean) = Unit
+    override fun paste(): String? = null
+    @Composable override fun NoCapture() = Unit
+    @Composable override fun DarkBars() = Unit
     override fun share(text: String) = Unit
     override fun openFile(name: String, type: String, bytes: ByteArray) = Unit
     override fun shareFile(name: String, type: String, bytes: ByteArray) = Unit

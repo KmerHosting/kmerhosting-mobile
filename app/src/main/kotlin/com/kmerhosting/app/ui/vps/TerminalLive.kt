@@ -83,6 +83,7 @@ internal fun TerminalLive(store: VpsStore, title: String) {
     val toasts = LocalToasts.current
     val nav = LocalNavigator.current
     val name = store.state.collectAsState().value.detail?.hostname?.ifEmpty { null } ?: title
+    platform.DarkBars()
     val client = remember(store) { TerminalClient(kmer.http, TerminalWords(t("Connecting to {0}…", name), t("Connection lost."))) { store.terminalTicket() } }
     val typing = remember(client) { TerminalTyping(client, TerminalWindow(client.emulator)) }
     val status by client.status.collectAsState()
@@ -142,6 +143,10 @@ internal fun TerminalLive(store: VpsStore, title: String) {
         typing.pasting?.let { text ->
             TerminalPaste(remember(text) { TerminalKeys.lines(text) }, { typing.pasting = null; typing.paste(text) }) { typing.pasting = null }
         }
-        if (menu) TerminalMenu(name, { menu = false; reconnect() }) { menu = false }
+        if (menu) TerminalMenu(name, {
+            menu = false
+            val text = platform.paste().orEmpty()
+            if (TerminalKeys.lines(text).size > 1) typing.pasting = text else if (text.isNotEmpty()) typing.paste(text)
+        }, { menu = false; reconnect() }) { menu = false }
     }
 }

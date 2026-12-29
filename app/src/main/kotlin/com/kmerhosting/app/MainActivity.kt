@@ -29,6 +29,7 @@ import com.kmerhosting.app.ui.LocalSettings
 import com.kmerhosting.app.ui.Settings
 import com.kmerhosting.app.ui.ThemeChoice
 import com.kmerhosting.app.ui.newNavigator
+import com.kmerhosting.app.ui.opening.LocalVersionCode
 import com.kmerhosting.app.ui.platform.LocalBars
 import com.kmerhosting.app.ui.platform.LocalPlatform
 import com.kmerhosting.app.ui.platform.WindowBars
@@ -58,7 +59,7 @@ class MainActivity : FragmentActivity() {
                 enableEdgeToEdge(style, style)
             }
             Back()
-            CompositionLocalProvider(LocalPlatform provides platform, LocalSettings provides settings, LocalBars provides bars()) {
+            CompositionLocalProvider(LocalPlatform provides platform, LocalSettings provides settings, LocalVersionCode provides BuildConfig.VERSION_CODE, LocalBars provides bars()) {
                 KmerApp(kmer, navigator, dark, remember { fonts() })
             }
         }

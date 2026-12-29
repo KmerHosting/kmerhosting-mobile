@@ -204,6 +204,7 @@ private fun PanelSignInPage(source: ServiceSource) {
         }
     }
 
+    if (password != null) platform.NoCapture()
     PanelSignInScreen(
         PanelSignInView(details, failed, password, revealing),
         onCopy = {

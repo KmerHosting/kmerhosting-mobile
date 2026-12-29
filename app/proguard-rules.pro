@@ -1,3 +1,6 @@
 -keepattributes *Annotation*, InnerClasses
 -dontwarn org.slf4j.**
 -dontwarn java.lang.management.**
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** { *; }
+-keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }

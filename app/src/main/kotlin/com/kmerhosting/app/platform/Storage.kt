@@ -66,7 +66,7 @@ class AndroidPrefs(context: Context) : Prefs {
 }
 
 /** Private files, never in a backup, erased at sign-out. */
-class AndroidCache(context: Context) : Cache {
+class AndroidCache(private val context: Context) : Cache {
     private val folder = File(context.noBackupFilesDir, "account")
     private fun file(name: String) = File(folder, name.replace(Regex("[^A-Za-z0-9._-]"), "_"))
     override fun read(name: String): String? = file(name).takeIf { it.exists() }?.readText()
@@ -76,5 +76,7 @@ class AndroidCache(context: Context) : Cache {
     }
     override fun clear() {
         folder.deleteRecursively()
+        RemoteImages.clear(context)
+        documents(context).deleteRecursively()
     }
 }
