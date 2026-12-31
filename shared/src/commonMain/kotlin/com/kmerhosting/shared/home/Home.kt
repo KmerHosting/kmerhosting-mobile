@@ -66,7 +66,7 @@ fun homeOf(data: AccountData, billing: Boolean, now: Long, millis: (String?) -> 
     val credit = data.summary.credit.balanceMicros
     val ahead = upcoming(data.renewals, now, millis)
     val alerts = buildList {
-        services.filter { it.state.word == "Suspended" }.mapTo(this) { Alert.Suspended(it.service, millis(it.service.dataKeptUntil)) }
+        services.filter { it.state.word == "Suspended" || it.service.unused }.mapTo(this) { Alert.Suspended(it.service, millis(it.service.dataKeptUntil)) }
         services.mapNotNullTo(this) {
             when (it.state.word) {
                 "Payment due" -> Alert.PaymentDue(it.service)

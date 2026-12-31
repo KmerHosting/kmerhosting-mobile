@@ -55,6 +55,17 @@ class HomeTest {
     }
 
     @Test
+    fun aFreeVpsNobodyUsedIsStoppedAndItsDateIsSaid() {
+        val unused = vps.copy(status = "suspended", suspensionSource = "inactivity", dataKeptUntil = "2027-01-16T06:00:00Z")
+        val home = homeOf(data(0, listOf(unused), listOf(renewal(unused, 0.0))), true, NOW, ::millis)
+        assertEquals("Stopped", home.services.single().state.word)
+        assertEquals(millis("2027-01-16T06:00:00Z"), (home.alerts.single() as Alert.Suspended).keptUntil)
+        // Unpaid: still suspended.
+        val unpaid = unused.copy(suspensionSource = "billing")
+        assertEquals("Suspended", homeOf(data(0, listOf(unpaid), emptyList()), true, NOW, ::millis).services.single().state.word)
+    }
+
+    @Test
     fun billingStaysPrivate() {
         val home = homeOf(data(0, listOf(vps), listOf(renewal(vps, 5.99))), false, NOW, ::millis)
         assertNull(home.creditMicros)

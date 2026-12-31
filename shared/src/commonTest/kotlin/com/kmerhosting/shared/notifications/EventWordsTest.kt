@@ -61,6 +61,13 @@ class EventWordsTest {
     }
 
     @Test
+    fun aFreeVpsNobodyUsedIsStopped() {
+        fun event(reason: String) = Event("central:10", "lxc", "x", "x", type = "service_suspended", metadata = body("serviceId" to SERVICE, "reason" to reason))
+        assertEquals("vps-douala-01 is stopped", words(server).list(event("inactivity")).title)
+        assertEquals("vps-douala-01 is suspended", words(server).list(event("billing")).title)
+    }
+
+    @Test
     fun unknownServiceKeepsTheServersWords() {
         val event = Event("central:7", "hosting", "Service suspended", "old-site is now suspended.", type = "service_suspended", metadata = body("serviceId" to TICKET))
         assertEquals(Words("Service suspended", "old-site is now suspended."), words().list(event))

@@ -8,8 +8,8 @@ import com.kmerhosting.shared.account.Tone
 enum class VpsState(val shown: ServiceState) {
     Deploying(ServiceState("Deploying", Tone.Info, StatusGroup.Active)),
     CreationFailed(ServiceState("Failed", Tone.Error, StatusGroup.Attention)),
-    /** Free VPS put to sleep because nobody used it. */
-    Inactive(ServiceState("Inactive", Tone.Off, StatusGroup.Stopped)),
+    /** Free VPS stopped because nobody used it for 7 days. Its owner can start it again. */
+    Inactive(ServiceState("Stopped", Tone.Off, StatusGroup.Stopped)),
     Suspended(ServiceState("Suspended", Tone.Error, StatusGroup.Attention)),
     Cancelled(ServiceState("Cancelled", Tone.Off, StatusGroup.Ended)),
     /** A restore, a reinstall or a change of plan is running on an existing server. */
