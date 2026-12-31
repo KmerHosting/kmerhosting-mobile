@@ -23,6 +23,13 @@ class VpsHistoryTest {
     }
 
     @Test
+    fun aFreeVpsStopsAndStartsAgain() {
+        val lines = VpsHistory.of(listOf(event(2, "Free VPS reactivated"), event(1, "Free VPS inactive: not used for 30 days")))
+        assertEquals(listOf("Started", "Stopped"), lines.map { it.title })
+        assertEquals("Stopped", VpsHistory.of(listOf(event(1, "Free VPS stopped: not used for 7 days"))).single().title)
+    }
+
+    @Test
     fun aMemberRequestAndItsResultMakeOneLine() {
         val asked = event(1, "sam@example.com (team member): server stop", "2026-12-27T17:31:00Z", "sam@example.com")
         val lines = VpsHistory.of(listOf(event(2, "Instance stop failed", "2026-12-27T17:31:20Z"), asked))

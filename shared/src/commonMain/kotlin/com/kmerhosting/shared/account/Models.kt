@@ -77,6 +77,9 @@ data class Service(
 ) {
     val uuid: String get() = id.substringAfter(':')
 
+    /** Free VPS stopped because nobody used it: its owner can start it again, there is nothing to settle. */
+    val unused: Boolean get() = kind == Kind.Lxc && status.equals("suspended", ignoreCase = true) && suspensionSource == "inactivity"
+
     /** "LXC VPS · vps-douala-01" is shown "vps-douala-01". */
     val title: String get() = name.substringAfterLast(" · ").trim()
 

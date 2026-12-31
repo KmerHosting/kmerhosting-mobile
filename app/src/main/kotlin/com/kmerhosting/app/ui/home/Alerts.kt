@@ -46,7 +46,9 @@ internal fun Alerts(alerts: List<Alert>, onOpen: (Alert) -> Unit) {
 @Composable
 private fun AlertNote(alert: Alert, onLink: () -> Unit) = when (alert) {
     is Alert.Suspended -> Note(
-        Mood.Error, t("{0} is suspended", alert.service.title), alert.keptUntil?.let { t("Its data is kept until {0}.", formats.day(it)) },
+        if (alert.service.unused) Mood.Warn else Mood.Error,
+        t(if (alert.service.unused) "{0} is stopped" else "{0} is suspended", alert.service.title),
+        alert.keptUntil?.let { t("Its data is kept until {0}.", formats.day(it)) },
         view(alert.service), onLink = onLink,
     )
     is Alert.PaymentDue -> Note(Mood.Warn, alert.service.title, t("Renewal overdue"), view(alert.service), onLink = onLink)

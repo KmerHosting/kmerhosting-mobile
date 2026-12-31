@@ -20,6 +20,7 @@ data class ServiceState(val word: String, val tone: Tone, val group: StatusGroup
                 status == "expired" -> ServiceState("Expired", Tone.Error, if (lxc) StatusGroup.Ended else StatusGroup.Attention)
                 status == "cancelled" || status == "canceled" -> ServiceState("Cancelled", Tone.Off, StatusGroup.Ended)
                 status == "terminated" || status == "deleted" -> ServiceState("Terminated", Tone.Off, StatusGroup.Ended)
+                service.unused -> ServiceState("Stopped", Tone.Off, StatusGroup.Stopped)
                 status == "suspended" || state == "suspended" -> ServiceState("Suspended", Tone.Error, StatusGroup.Attention)
                 status == "past_due" -> ServiceState("Payment due", Tone.Warn, StatusGroup.Attention)
                 state == "running" -> ServiceState("Running", Tone.Ok, StatusGroup.Active)

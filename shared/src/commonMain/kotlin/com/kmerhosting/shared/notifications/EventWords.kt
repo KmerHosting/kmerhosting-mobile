@@ -45,7 +45,11 @@ class EventWords(private val texts: Translator, private val formats: Formats, pr
                 "credit" in (data?.str("result") ?: data?.str("lastResult")).orEmpty() -> Words(t("Not enough credit for upcoming renewals"), name)
                 else -> Words(t("{0} was not renewed", name), "")
             }
-            in EventTypes.suspended -> Words(t("{0} is suspended", name), date("dataKeptUntil", "graceEndsAt")?.let { t("Its data is kept until {0}.", it) }.orEmpty())
+            in EventTypes.suspended -> {
+                // A Free VPS nobody used is stopped, not suspended: its owner can start it again.
+                val unused = service.kind == Service.Kind.Lxc && data?.str("reason") == "inactivity"
+                Words(if (unused) t("{0} is stopped", name) else t("{0} is suspended", name), date("dataKeptUntil", "graceEndsAt")?.let { t("Its data is kept until {0}.", it) }.orEmpty())
+            }
             "service_cancellation_scheduled" -> date("cancelAt", "effectiveAt", "endsAt")?.let { Words(t("Cancellation is scheduled for {0}", it), name) }
             "service_grace_expired", "domain_expired" -> Words(name, t("Expired"))
             "service_deletion_reminder" -> date("dataKeptUntil")?.let { Words(name, t("Its data is kept until {0}.", it)) }

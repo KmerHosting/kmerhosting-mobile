@@ -291,8 +291,8 @@ private fun CreationFailed(view: VpsView, actions: VpsActions) {
 private fun Inactive(view: VpsView, actions: VpsActions) {
     val vps = view.vps
     val since = day(vps.suspendedAt)
-    Note(Mood.Info, if (since == null) t("Inactive") else t("Inactive since {0}", since), day(vps.deleteAt)?.let { t("It was not used for 30 days. Its data is kept until {0}.", it) })
-    if (view.rights.owner) KhButton(t("Reactivate"), Modifier.fillMaxWidth(), enabled = !view.offline, busy = view.work is VpsWork.Reactivate, onClick = actions.reactivate)
+    Note(Mood.Info, if (since == null) t("Stopped") else t("Stopped since {0}", since), day(vps.deleteAt)?.let { t("It was not used for 7 days. Its data is kept until {0}. You can start it again at any time, free of charge.", it) })
+    if (view.rights.owner) KhButton(t("Start"), Modifier.fillMaxWidth(), enabled = !view.offline, busy = view.work is VpsWork.Reactivate, onClick = actions.reactivate)
     VpsFacts(
         t("Server"),
         listOf(
